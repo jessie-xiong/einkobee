@@ -1,0 +1,293 @@
+//=============================================================================
+// Graphics Library - Drawing primitives for E-Ink display
+//=============================================================================
+
+#ifndef GRAPHICS_H
+#define GRAPHICS_H
+
+#include "Arduino.h"
+
+// Display dimensions
+#define SCREEN_WIDTH  920
+#define SCREEN_HEIGHT 680
+#define BUFFER_SIZE   (SCREEN_WIDTH * SCREEN_HEIGHT / 8)
+
+class Graphics {
+private:
+  static uint8_t* frameBuffer;
+  static bool bufferAllocated;
+
+public:
+  //===========================================================================
+  // Initialize graphics system
+  //===========================================================================
+  static bool init() {
+    if (bufferAllocated) return true;
+
+    Serial.print("Graphics: Allocating frame buffer (");
+    Serial.print(BUFFER_SIZE);
+    Serial.println(" bytes)...");
+
+    frameBuffer = (uint8_t*)malloc(BUFFER_SIZE);
+
+    if (frameBuffer == nullptr) {
+      Serial.println("ERROR: Failed to allocate frame buffer!");
+      return false;
+    }
+
+    bufferAllocated = true;
+    Serial.println("Graphics: Frame buffer allocated");
+    clearBuffer();
+    return true;
+  }
+
+  //===========================================================================
+  // Get frame buffer pointer
+  //===========================================================================
+  static uint8_t* getBuffer() {
+    return frameBuffer;
+  }
+
+  //===========================================================================
+  // Clear buffer (white)
+  //===========================================================================
+  static void clearBuffer() {
+    if (!bufferAllocated) return;
+    memset(frameBuffer, 0xFF, BUFFER_SIZE);
+  }
+
+  //===========================================================================
+  // Fill buffer (black)
+  //===========================================================================
+  static void fillBuffer() {
+    if (!bufferAllocated) return;
+    memset(frameBuffer, 0x00, BUFFER_SIZE);
+  }
+
+  //===========================================================================
+  // Flip buffer horizontally (mirror X axis)
+  // Call this AFTER drawing, BEFORE sending to display
+  //===========================================================================
+  static void flipBufferHorizontal() {
+    if (!bufferAllocated) return;
+
+    Serial.println("Graphics: Flipping buffer horizontally...");
+
+    uint8_t* tempRow = (uint8_t*)malloc(SCREEN_WIDTH / 8);
+    if (!tempRow) {
+      Serial.println("ERROR: Failed to allocate temp buffer for flip!");
+      return;
+    }
+
+    // Flip each row
+    for (int y = 0; y < SCREEN_HEIGHT; y++) {
+      int rowStart = y * (SCREEN_WIDTH / 8);
+
+      // Copy row to temp
+      memcpy(tempRow, &frameBuffer[rowStart], SCREEN_WIDTH / 8);
+
+      // Reverse bytes and bits in each byte
+      for (int x = 0; x < SCREEN_WIDTH / 8; x++) {
+        uint8_t byte = tempRow[x];
+        uint8_t flipped = 0;
+
+        // Reverse bits in byte
+        for (int b = 0; b < 8; b++) {
+          if (byte & (1 << b)) {
+            flipped |= (1 << (7 - b));
+          }
+        }
+
+        // Write to reversed position in row
+        frameBuffer[rowStart + (SCREEN_WIDTH / 8 - 1 - x)] = flipped;
+      }
+    }
+
+    free(tempRow);
+    Serial.println("Graphics: Buffer flipped");
+  }
+
+  //===========================================================================
+  // Set pixel (x, y) - true=black, false=white
+  // Display shows horizontally mirrored, so flip X coordinate
+  //===========================================================================
+  static void setPixel(int x, int y, bool black = true) {
+    if (!bufferAllocated) return;
+    if (x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT) return;
+
+    // Mirror X coordinate - display shows reversed
+    int x_mirrored = SCREEN_WIDTH - 1 - x;
+
+    int byteIndex = (y * SCREEN_WIDTH + x_mirrored) / 8;
+    int bitIndex = 7 - (x_mirrored % 8);
+
+    if (black) {
+      frameBuffer[byteIndex] &= ~(1 << bitIndex); // Clear bit = black
+    } else {
+      frameBuffer[byteIndex] |= (1 << bitIndex);  // Set bit = white
+    }
+  }
+
+  //===========================================================================
+  // Get pixel value
+  //===========================================================================
+  static bool getPixel(int x, int y) {
+    if (!bufferAllocated) return false;
+    if (x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT) return false;
+
+    // Mirror X coordinate to match setPixel
+    int x_mirrored = SCREEN_WIDTH - 1 - x;
+
+    int byteIndex = (y * SCREEN_WIDTH + x_mirrored) / 8;
+    int bitIndex = 7 - (x_mirrored % 8);
+
+    return !(frameBuffer[byteIndex] & (1 << bitIndex)); // 0=black, 1=white
+  }
+
+  //===========================================================================
+  // Draw horizontal line
+  //===========================================================================
+  static void drawHLine(int x, int y, int width, bool black = true) {
+    for (int i = 0; i < width; i++) {
+      setPixel(x + i, y, black);
+    }
+  }
+
+  //===========================================================================
+  // Draw vertical line
+  //===========================================================================
+  static void drawVLine(int x, int y, int height, bool black = true) {
+    for (int i = 0; i < height; i++) {
+      setPixel(x, y + i, black);
+    }
+  }
+
+  //===========================================================================
+  // Draw line (Bresenham's algorithm)
+  //===========================================================================
+  static void drawLine(int x0, int y0, int x1, int y1, bool black = true) {
+    int dx = abs(x1 - x0);
+    int dy = abs(y1 - y0);
+    int sx = (x0 < x1) ? 1 : -1;
+    int sy = (y0 < y1) ? 1 : -1;
+    int err = dx - dy;
+
+    while (true) {
+      setPixel(x0, y0, black);
+
+      if (x0 == x1 && y0 == y1) break;
+
+      int e2 = 2 * err;
+      if (e2 > -dy) {
+        err -= dy;
+        x0 += sx;
+      }
+      if (e2 < dx) {
+        err += dx;
+        y0 += sy;
+      }
+    }
+  }
+
+  //===========================================================================
+  // Draw rectangle outline
+  //===========================================================================
+  static void drawRect(int x, int y, int width, int height, bool black = true) {
+    drawHLine(x, y, width, black);                    // Top
+    drawHLine(x, y + height - 1, width, black);       // Bottom
+    drawVLine(x, y, height, black);                   // Left
+    drawVLine(x + width - 1, y, height, black);       // Right
+  }
+
+  //===========================================================================
+  // Draw filled rectangle
+  //===========================================================================
+  static void fillRect(int x, int y, int width, int height, bool black = true) {
+    for (int i = 0; i < height; i++) {
+      drawHLine(x, y + i, width, black);
+    }
+  }
+
+  //===========================================================================
+  // Draw circle outline (Midpoint circle algorithm)
+  //===========================================================================
+  static void drawCircle(int xc, int yc, int radius, bool black = true) {
+    int x = 0;
+    int y = radius;
+    int d = 3 - 2 * radius;
+
+    while (y >= x) {
+      // Draw 8 symmetric points
+      setPixel(xc + x, yc + y, black);
+      setPixel(xc - x, yc + y, black);
+      setPixel(xc + x, yc - y, black);
+      setPixel(xc - x, yc - y, black);
+      setPixel(xc + y, yc + x, black);
+      setPixel(xc - y, yc + x, black);
+      setPixel(xc + y, yc - x, black);
+      setPixel(xc - y, yc - x, black);
+
+      x++;
+      if (d > 0) {
+        y--;
+        d = d + 4 * (x - y) + 10;
+      } else {
+        d = d + 4 * x + 6;
+      }
+    }
+  }
+
+  //===========================================================================
+  // Draw filled circle
+  //===========================================================================
+  static void fillCircle(int xc, int yc, int radius, bool black = true) {
+    int x = 0;
+    int y = radius;
+    int d = 3 - 2 * radius;
+
+    while (y >= x) {
+      // Draw horizontal lines for filled circle
+      drawHLine(xc - x, yc + y, 2 * x + 1, black);
+      drawHLine(xc - x, yc - y, 2 * x + 1, black);
+      drawHLine(xc - y, yc + x, 2 * y + 1, black);
+      drawHLine(xc - y, yc - x, 2 * y + 1, black);
+
+      x++;
+      if (d > 0) {
+        y--;
+        d = d + 4 * (x - y) + 10;
+      } else {
+        d = d + 4 * x + 6;
+      }
+    }
+  }
+
+  //===========================================================================
+  // Test pattern - draw test graphics (called from Font class)
+  //===========================================================================
+  static void testPattern() {
+    clearBuffer();
+
+    // Draw border
+    drawRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, true);
+    drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
+
+    // Title area
+    fillRect(40, 40, SCREEN_WIDTH - 80, 80, true);
+
+    // Some boxes
+    drawRect(100, 200, 200, 150, true);
+    fillRect(400, 200, 200, 150, true);
+
+    // Circle
+    drawCircle(750, 275, 60, true);
+
+    Serial.println("Graphics: Test pattern drawn in buffer");
+  }
+};
+
+// Static member initialization
+uint8_t* Graphics::frameBuffer = nullptr;
+bool Graphics::bufferAllocated = false;
+
+#endif

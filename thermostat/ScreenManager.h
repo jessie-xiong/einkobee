@@ -102,8 +102,10 @@ public:
   void update() {
     Screen* current = getCurrentScreen();
     if (current && needsRedraw) {
+      Serial.println("--- Screen redraw requested ---");
       current->draw();
       needsRedraw = false;
+      Serial.println("--- Screen redraw complete ---");
     }
 
     if (current) {

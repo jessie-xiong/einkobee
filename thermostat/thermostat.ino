@@ -5,6 +5,8 @@
 
 #include "Display_EPD_W21_spi.h"
 #include "Display_EPD_W21.h"
+#include "Graphics.h"
+#include "Font.h"
 #include "DisplayHelper.h"
 #include "ThermostatState.h"
 #include "ScreenManager.h"
@@ -34,15 +36,11 @@ void setup() {
 
   Serial.println("Display pins initialized");
 
-  // Initialize E-Ink display
-  Serial.println("Initializing E-Ink display...");
-  Serial.println("About to run test pattern - watch display!");
-  delay(1000);
-
-  DisplayHelper::testPattern(); // Show test pattern
-
-  Serial.println("E-Ink display test complete!");
-  Serial.println("Did you see the display flash black then white?");
+  // Initialize graphics system
+  Serial.println("Initializing graphics...");
+  if (!Graphics::init()) {
+    Serial.println("ERROR: Graphics init failed!");
+  }
 
   // Initialize screen manager and show home screen
   screenManager.init();
@@ -73,8 +71,8 @@ void loop() {
     }
   }
 
-  // Update current screen (for animations, timers, etc.)
+  // Update current screen (draws to display if needed)
   screenManager.update();
 
-  delay(10);
+  delay(50);  // Longer delay for E-ink refresh
 }

@@ -6,12 +6,16 @@
 #define DISPLAY_HELPER_H
 
 #include "Arduino.h"
+#include "Graphics.h"
+#include "Font.h"
 
 // Forward declarations for EPD functions
 extern void EPD_init(void);
 extern void EPD_sleep(void);
+extern void EPD_update(void);
 extern void Display_All_White(void);
 extern void Display_All_Black(void);
+extern void PIC_display(const unsigned char* picData);
 
 // Display dimensions for GDEH0576T81
 #define DISPLAY_WIDTH  920
@@ -92,28 +96,41 @@ public:
   }
 
   //===========================================================================
-  // Test pattern - draw something visible
+  // Display frame buffer on screen
+  //===========================================================================
+  static void displayBuffer() {
+    Serial.println("DisplayHelper: Sending buffer to display...");
+    EPD_init();
+    PIC_display(Graphics::getBuffer());
+    EPD_sleep();
+    Serial.println("DisplayHelper: Buffer displayed");
+  }
+
+  //===========================================================================
+  // Test pattern - SIMPLE "HELLO" test to figure out orientation
   //===========================================================================
   static void testPattern() {
-    Serial.println("DisplayHelper: Drawing test pattern...");
+    Serial.println("DisplayHelper: Simple HELLO test...");
 
-    Serial.println("Step 1: Calling EPD_init()...");
-    EPD_init();
-    Serial.println("Step 2: EPD_init() complete");
+    // Initialize graphics if not already
+    if (!Graphics::init()) {
+      Serial.println("ERROR: Graphics initialization failed!");
+      return;
+    }
 
-    // For now, just alternate white/black to show it's working
-    Serial.println("Step 3: Calling Display_All_Black()...");
-    Display_All_Black();
-    Serial.println("Step 4: Display should be BLACK now - waiting 2 seconds...");
-    delay(2000);
+    // Clear buffer to white
+    Graphics::clearBuffer();
 
-    Serial.println("Step 5: Calling Display_All_White()...");
-    Display_All_White();
-    Serial.println("Step 6: Display should be WHITE now");
+    // Draw HELLO in the center, large size
+    Font::drawString(300, 300, "HELLO", 5, true);
 
-    Serial.println("Step 7: Calling EPD_sleep()...");
-    EPD_sleep();
-    Serial.println("DisplayHelper: Test pattern complete");
+    Serial.println("Buffer ready - 'HELLO' drawn at center");
+
+    // Send buffer to display
+    displayBuffer();
+
+    Serial.println("Test complete! Check if HELLO is readable");
+    Serial.println("Tell me: Is it readable? Backwards? Upside down?");
   }
 };
 

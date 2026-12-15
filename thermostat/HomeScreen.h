@@ -8,6 +8,9 @@
 #include "Screen.h"
 #include "ScreenManager.h"
 #include "ThermostatState.h"
+#include "Graphics.h"
+#include "Font.h"
+#include "DisplayHelper.h"
 #include "MenuScreen.h"
 
 class HomeScreen : public Screen {
@@ -21,33 +24,73 @@ public:
 
   //===========================================================================
   void draw() override {
-    Serial.println("\n╔═══════════════════════════════╗");
-    Serial.println("║      NOOK THERMOSTAT          ║");
-    Serial.println("╠═══════════════════════════════╣");
-    Serial.print("║  Mode: ");
-    Serial.print(thermostatState.getModeName());
-    Serial.println("                     ║");
-    Serial.println("║                               ║");
-    Serial.print("║  Current Temp:  ");
-    Serial.print(thermostatState.currentTemp);
-    Serial.println("°C            ║");
-    Serial.print("║  Target Temp:   ");
-    Serial.print(thermostatState.targetTemp);
-    Serial.println("°C            ║");
-    Serial.println("║                               ║");
-    Serial.print("║  Status: ");
-    if (thermostatState.isHeating() || thermostatState.isCooling()) {
-      Serial.print(thermostatState.isHeating() ? "Warming up!         " : "Cooling down!       ");
+    Serial.println("HomeScreen: Drawing UI to display...");
+
+    // Clear buffer
+    Graphics::clearBuffer();
+
+    // Draw outer border (20px margin)
+    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
+
+    // Draw inner content area border
+    Graphics::drawRect(40, 80, SCREEN_WIDTH - 80, SCREEN_HEIGHT - 160, true);
+
+    // Draw header: "nook." on left
+    Font::drawString(50, 50, "nook.", 1, true);
+
+    // Draw room name top right
+    Font::drawString(SCREEN_WIDTH - 220, 50, "room pet / n01", 1, true);
+
+    // Draw mode indicator (top right of content area)
+    Font::drawString(SCREEN_WIDTH - 150, 110, thermostatState.getModeName(), 1, true);
+    Graphics::fillRect(SCREEN_WIDTH - 165, 113, 8, 8, true); // Square indicator
+
+    // Draw TARGET temp (small, top left of content)
+    Font::drawString(80, 150, "target", 1, true);
+    Font::drawInt(80, 180, thermostatState.targetTemp, 1, true);
+    Font::drawString(110, 180, "C", 1, true);
+
+    // Draw CURRENT temp (LARGE, center)
+    int tempX = SCREEN_WIDTH / 2 - 50;
+    int tempY = 280;
+    Font::drawInt(tempX, tempY, thermostatState.currentTemp, 3, true);
+    Font::drawString(tempX + 70, tempY + 10, "C", 2, true);
+
+    // Draw "room temp" label below
+    Font::drawString(tempX - 20, tempY + 60, "room temp", 1, true);
+
+    // Draw Nook character (placeholder - simple smiley for now)
+    int charX = SCREEN_WIDTH / 2 - 50;
+    int charY = 420;
+    Graphics::drawCircle(charX, charY, 40, true);       // Head
+    Graphics::fillCircle(charX - 15, charY - 10, 5, true);  // Left eye
+    Graphics::fillCircle(charX + 15, charY - 10, 5, true);  // Right eye
+    Graphics::drawCircle(charX, charY + 5, 20, true);   // Smile
+    Graphics::drawHLine(charX - 20, charY + 5, 40, false); // Erase top of smile circle
+
+    // Draw status message
+    const char* status;
+    if (thermostatState.isHeating()) {
+      status = "warming up!";
+    } else if (thermostatState.isCooling()) {
+      status = "cooling down!";
     } else {
-      Serial.print("Cozy in here.       ");
+      status = "cozy in here.";
     }
-    Serial.println("║");
-    Serial.println("╠═══════════════════════════════╣");
-    Serial.println("║ MENU    -       +        OK   ║");
-    Serial.println("╚═══════════════════════════════╝");
-    Serial.println();
-    Serial.println("Press: a=MENU  s=-  d=+  f=OK");
-    Serial.println();
+    int statusX = SCREEN_WIDTH / 2 - (Font::getStringWidth(status, 1) / 2);
+    Font::drawString(statusX, 520, status, 1, true);
+
+    // Draw bottom menu bar
+    int menuY = SCREEN_HEIGHT - 90;
+    Font::drawString(60, menuY, "menu", 1, true);
+    Font::drawString(300, menuY, "-", 2, true);
+    Font::drawString(500, menuY, "+", 2, true);
+    Font::drawString(SCREEN_WIDTH - 120, menuY, "ok", 1, true);
+
+    // Send to display
+    Serial.println("HomeScreen: Sending to display...");
+    DisplayHelper::displayBuffer();
+    Serial.println("HomeScreen: Display updated!");
   }
 
   //===========================================================================

@@ -7,6 +7,9 @@
 
 #include "Screen.h"
 #include "ScreenManager.h"
+#include "Graphics.h"
+#include "Font.h"
+#include "DisplayHelper.h"
 #include "ModeScreen.h"
 #include "WiringScreen.h"
 #include "CharacterScreen.h"
@@ -19,11 +22,11 @@ private:
   // Menu items
   static const int MENU_COUNT = 5;
   const char* menuItems[MENU_COUNT] = {
-    "MODE",
-    "PHONE",
-    "WIRING",
-    "CHARACTER",
-    "LANGUAGE"
+    "mode",
+    "phone",
+    "wiring",
+    "character",
+    "language"
   };
 
 public:
@@ -37,66 +40,63 @@ public:
 
   //===========================================================================
   void draw() override {
-    Serial.println("\n╔═══════════════════════════════════════════════╗");
-    Serial.println("║           NOOK THERMOSTAT - MENU              ║");
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║                                               ║");
+    Serial.println("MenuScreen: Drawing to display...");
 
-    // Draw all menu items with selection indicator
-    Serial.print("║  ");
+    // Clear buffer
+    Graphics::clearBuffer();
+
+    // Draw outer border
+    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
+
+    // Header
+    Font::drawString(50, 50, "nook.", 1, true);
+    Font::drawString(SCREEN_WIDTH - 220, 50, "room pet / n01", 1, true);
+
+    // Draw inner content border
+    Graphics::drawRect(40, 80, SCREEN_WIDTH - 80, SCREEN_HEIGHT - 160, true);
+
+    // Draw menu items horizontally
+    int startX = 70;
+    int itemY = 150;
+    int spacing = 110;
+
     for (int i = 0; i < MENU_COUNT; i++) {
+      int itemX = startX + (i * spacing);
+
+      // Draw item name
       if (i == selectedIndex) {
-        Serial.print("[");
-        Serial.print(menuItems[i]);
-        Serial.print("]");
+        // Selected item - draw box around it
+        int textWidth = Font::getStringWidth(menuItems[i], 1);
+        Graphics::drawRect(itemX - 5, itemY - 5, textWidth + 10, 30, true);
+        Font::drawString(itemX, itemY, menuItems[i], 1, true);
       } else {
-        Serial.print(" ");
-        Serial.print(menuItems[i]);
-        Serial.print(" ");
+        Font::drawString(itemX, itemY, menuItems[i], 1, true);
       }
-      Serial.print("  ");
     }
-    Serial.println("║");
 
-    // Draw selection arrow
-    Serial.print("║  ");
-    for (int i = 0; i < MENU_COUNT; i++) {
-      int itemLen = strlen(menuItems[i]);
-      if (i == selectedIndex) {
-        // Center arrow under selected item
-        int spaces = (itemLen + 2) / 2;
-        for (int j = 0; j < spaces; j++) Serial.print(" ");
-        Serial.print("▲");
-        for (int j = spaces; j < itemLen + 1; j++) Serial.print(" ");
-      } else {
-        // Spaces for non-selected items
-        for (int j = 0; j < itemLen + 2; j++) Serial.print(" ");
-      }
-      Serial.print("  ");
-    }
-    Serial.println("║");
+    // Draw Nook character
+    int charX = SCREEN_WIDTH / 2;
+    int charY = 350;
+    Graphics::drawCircle(charX, charY, 40, true);
+    Graphics::fillCircle(charX - 15, charY - 10, 5, true);
+    Graphics::fillCircle(charX + 15, charY - 10, 5, true);
+    Graphics::drawCircle(charX, charY + 5, 20, true);
+    Graphics::drawHLine(charX - 20, charY + 5, 40, false);
 
-    Serial.println("║                                               ║");
-    Serial.println("║                   (ᵔᴥᵔ)                      ║");
-    Serial.println("║                   Nook                        ║");
-    Serial.println("║                                               ║");
-    Serial.print("║           Current: ");
-    Serial.print(menuItems[selectedIndex]);
+    // Draw "current" label
+    Font::drawString(SCREEN_WIDTH / 2 - 50, 450, "current:", 1, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 50, 480, menuItems[selectedIndex], 1, true);
 
-    // Add padding to align properly
-    int padding = 27 - strlen(menuItems[selectedIndex]);
-    for (int i = 0; i < padding; i++) Serial.print(" ");
-    Serial.println("║");
+    // Bottom buttons
+    int menuY = SCREEN_HEIGHT - 90;
+    Font::drawString(60, menuY, "back", 1, true);
+    Font::drawString(280, menuY, "< prev", 1, true);
+    Font::drawString(520, menuY, "next >", 1, true);
+    Font::drawString(SCREEN_WIDTH - 120, menuY, "open", 1, true);
 
-    Serial.println("║                                               ║");
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║  BACK      < PREV      NEXT >         OPEN    ║");
-    Serial.println("╚═══════════════════════════════════════════════╝");
-    Serial.println();
-    Serial.print("Selected: ");
-    Serial.println(menuItems[selectedIndex]);
-    Serial.println("Press: a=BACK  s=PREV  d=NEXT  f=OPEN");
-    Serial.println();
+    // Send to display
+    DisplayHelper::displayBuffer();
+    Serial.println("MenuScreen: Display updated!");
   }
 
   //===========================================================================

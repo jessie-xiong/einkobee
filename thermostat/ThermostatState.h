@@ -68,10 +68,10 @@ public:
   //===========================================================================
   const char* getModeName() {
     switch(systemMode) {
-      case 0: return "HEAT";
-      case 1: return "COOL";
-      case 2: return "OFF";
-      default: return "UNKNOWN";
+      case 0: return "heat";
+      case 1: return "cool";
+      case 2: return "off";
+      default: return "unknown";
     }
   }
 
@@ -80,10 +80,10 @@ public:
   //===========================================================================
   const char* getCharacterName() {
     switch(character) {
-      case 0: return "NOOK";
-      case 1: return "PIP";
-      case 2: return "BUZZ";
-      default: return "UNKNOWN";
+      case 0: return "nook";
+      case 1: return "pip";
+      case 2: return "buzz";
+      default: return "unknown";
     }
   }
 
@@ -92,10 +92,10 @@ public:
   //===========================================================================
   const char* getLanguageCode() {
     switch(language) {
-      case 0: return "EN";
-      case 1: return "ES";
-      case 2: return "FR";
-      default: return "EN";
+      case 0: return "en";
+      case 1: return "es";
+      case 2: return "fr";
+      default: return "en";
     }
   }
 

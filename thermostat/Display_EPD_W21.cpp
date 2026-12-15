@@ -145,16 +145,16 @@ void lcd_chkstatus(void)
 
 void Display_All_Black(void)
 {
-  unsigned long i; 
+  unsigned long i;
 
   EPD_W21_WriteCMD(0x10);
 	lcd_chkstatus();
-	for(i=0;i<ALLSCREEN_BYTES;i++)
+	for(i=0;i<ALLSCREEN_BYTES*2;i++)  // FIX: Was ALLSCREEN_BYTES, should be *2
 	{
 		EPD_W21_WriteDATA(0x00);
-	}   
-  EPD_update();	
-	
+	}
+  EPD_update();
+
 }
 
 void Display_All_White(void)
