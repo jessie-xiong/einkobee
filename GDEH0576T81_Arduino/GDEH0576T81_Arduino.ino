@@ -5,13 +5,15 @@
 
 void setup() {
    pinMode(A14, INPUT);  //BUSY
-   pinMode(A15, OUTPUT); //RES 
-   pinMode(A16, OUTPUT); //DC   
-   pinMode(A17, OUTPUT); //CS   
-   pinMode(18, OUTPUT); //SCL   
-   pinMode(23, OUTPUT); //SDA   
-
+   pinMode(A15, OUTPUT); //RES
+   pinMode(A16, OUTPUT); //DC
+   pinMode(A17, OUTPUT); //CS
+   pinMode(18, OUTPUT); //SCL
+   pinMode(23, OUTPUT); //SDA
    Serial.begin(115200);
+   delay(1000);
+   Serial.println("=== ESP32 E-Ink Display Test ===");
+   Serial.println("Setup complete!");
 }
 
 //Tips//
@@ -25,17 +27,22 @@ void setup() {
 */
 void loop() {
    unsigned char i;
+   Serial.println("\n--- Starting Display Sequence ---");
 
 #if 1 //Full screen update, partial update demostration.
 		/************Full display*******************/
+		Serial.println("1. Initializing display...");
 		EPD_init(); //Full screen update initialization.
+		Serial.println("2. Displaying Image 1...");
 		PIC_display(gImage_1);//To Display one image using full screen update.
 		EPD_sleep();//Enter the sleep mode and please do not delete it, otherwise it will reduce the lifespan of the screen.
 		delay(1000); //Delay for 1s.
+    Serial.println("3. Displaying Image 2...");
     EPD_init(); //Full screen update initialization.
 		PIC_display(gImage_2);//To Display one image using full screen update.
 		EPD_sleep();//Enter the sleep mode and please do not delete it, otherwise it will reduce the lifespan of the screen.
 		delay(1000); //Delay for 1s.
+    Serial.println("4. Displaying Image 3...");
     EPD_init(); //Full screen update initialization.
 		PIC_display(gImage_3);//To Display one image using full screen update.
 		EPD_sleep();//Enter the sleep mode and please do not delete it, otherwise it will reduce the lifespan of the screen.
@@ -45,20 +52,23 @@ void loop() {
   //After 5 partial updatees, implement a full screen update to clear the ghosting caused by partial updatees.
 
 		/************Partial display*******************/
+		Serial.println("5. Starting partial update demo...");
 		EPD_init(); //Full screen update initialization.
 		PIC_display(gImage_p1);//To Display one image using full screen update.
 		EPD_init_Part();
 		PIC_display_Part_ALL(gImage_p1, gImage_p2);
 		PIC_display_Part_ALL(gImage_p2, gImage_p3);
 		PIC_display_Part_ALL(gImage_p3, gImage_3);
-		EPD_sleep();//Enter the sleep mode and please do not delete it, otherwise it will reduce the lifespan of the screen.	
+		EPD_sleep();//Enter the sleep mode and please do not delete it, otherwise it will reduce the lifespan of the screen.
   #endif
 
     delay(3000);//Delay for 3s.
+    Serial.println("6. Clearing display (all white)...");
 		EPD_init(); //Full screen update initialization.
 		Display_All_White();
 		EPD_sleep();//Enter the sleep mode and please do not delete it, otherwise it will reduce the lifespan of the screen.
 #endif
+    Serial.println("=== DONE! Display test complete ===");
     while(1); // The program stops here
 }
 
