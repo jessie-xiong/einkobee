@@ -11,6 +11,7 @@
 #include "Graphics.h"
 #include "Font.h"
 #include "DisplayHelper.h"
+#include "NookBear.h"
 #include "MenuScreen.h"
 
 class HomeScreen : public Screen {
@@ -59,14 +60,10 @@ public:
     // Draw "room temp" label below
     Font::drawString(tempX - 20, tempY + 60, "room temp", 1, true);
 
-    // Draw Nook character (placeholder - simple smiley for now)
-    int charX = SCREEN_WIDTH / 2 - 50;
-    int charY = 420;
-    Graphics::drawCircle(charX, charY, 40, true);       // Head
-    Graphics::fillCircle(charX - 15, charY - 10, 5, true);  // Left eye
-    Graphics::fillCircle(charX + 15, charY - 10, 5, true);  // Right eye
-    Graphics::drawCircle(charX, charY + 5, 20, true);   // Smile
-    Graphics::drawHLine(charX - 20, charY + 5, 40, false); // Erase top of smile circle
+    // Draw Nook bear character
+    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    int charY = 390;
+    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
 
     // Draw status message
     const char* status;

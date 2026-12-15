@@ -16,6 +16,7 @@ extern void EPD_update(void);
 extern void Display_All_White(void);
 extern void Display_All_Black(void);
 extern void PIC_display(const unsigned char* picData);
+extern void PIC_display_Part_ALL(const unsigned char *bytes1, const unsigned char *bytes2);
 
 // Display dimensions for GDEH0576T81
 #define DISPLAY_WIDTH  920
@@ -96,14 +97,16 @@ public:
   }
 
   //===========================================================================
-  // Display frame buffer on screen
+  // Display frame buffer on screen (PARTIAL REFRESH)
   //===========================================================================
   static void displayBuffer() {
-    Serial.println("DisplayHelper: Sending buffer to display...");
-    EPD_init();
-    PIC_display(Graphics::getBuffer());
-    EPD_sleep();
-    Serial.println("DisplayHelper: Buffer displayed");
+    Serial.println("DisplayHelper: Sending buffer to display (PARTIAL REFRESH)...");
+    // Don't reinit! Display was initialized with EPD_init_Part() at startup
+    // Use partial refresh with old and new buffers
+    PIC_display_Part_ALL(Graphics::getPrevBuffer(), Graphics::getBuffer());
+    // Copy current to previous for next update
+    Graphics::copyToPrevBuffer();
+    Serial.println("DisplayHelper: Buffer displayed (partial refresh)");
   }
 
   //===========================================================================

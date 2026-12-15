@@ -10,6 +10,7 @@
 #include "Graphics.h"
 #include "Font.h"
 #include "DisplayHelper.h"
+#include "NookBear.h"
 #include "ModeScreen.h"
 #include "WiringScreen.h"
 #include "CharacterScreen.h"
@@ -74,18 +75,14 @@ public:
       }
     }
 
-    // Draw Nook character
-    int charX = SCREEN_WIDTH / 2;
-    int charY = 350;
-    Graphics::drawCircle(charX, charY, 40, true);
-    Graphics::fillCircle(charX - 15, charY - 10, 5, true);
-    Graphics::fillCircle(charX + 15, charY - 10, 5, true);
-    Graphics::drawCircle(charX, charY + 5, 20, true);
-    Graphics::drawHLine(charX - 20, charY + 5, 40, false);
+    // Draw Nook bear character (smaller, in menu)
+    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    int charY = 240;
+    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
 
-    // Draw "current" label
-    Font::drawString(SCREEN_WIDTH / 2 - 50, 450, "current:", 1, true);
-    Font::drawString(SCREEN_WIDTH / 2 - 50, 480, menuItems[selectedIndex], 1, true);
+    // Draw "current" label (moved down to be below bear)
+    Font::drawString(SCREEN_WIDTH / 2 - 50, 500, "current:", 1, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 50, 530, menuItems[selectedIndex], 1, true);
 
     // Bottom buttons
     int menuY = SCREEN_HEIGHT - 90;

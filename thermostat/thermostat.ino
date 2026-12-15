@@ -42,6 +42,18 @@ void setup() {
     Serial.println("ERROR: Graphics init failed!");
   }
 
+  // Initialize E-Ink display - FULL REFRESH FIRST to clear screen to white
+  Serial.println("Clearing display...");
+  EPD_init();
+  Display_All_White();
+  EPD_sleep();
+  Serial.println("Display cleared!");
+
+  // Now switch to PARTIAL REFRESH MODE for fast updates
+  Serial.println("Enabling partial refresh mode...");
+  EPD_init_Part();
+  Serial.println("Partial refresh enabled!");
+
   // Initialize screen manager and show home screen
   screenManager.init();
   screenManager.pushScreen(new HomeScreen());

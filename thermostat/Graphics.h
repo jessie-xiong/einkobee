@@ -15,6 +15,7 @@
 class Graphics {
 private:
   static uint8_t* frameBuffer;
+  static uint8_t* prevBuffer;  // Previous buffer for partial refresh
   static bool bufferAllocated;
 
 public:
@@ -24,20 +25,24 @@ public:
   static bool init() {
     if (bufferAllocated) return true;
 
-    Serial.print("Graphics: Allocating frame buffer (");
-    Serial.print(BUFFER_SIZE);
-    Serial.println(" bytes)...");
+    Serial.print("Graphics: Allocating frame buffers (");
+    Serial.print(BUFFER_SIZE * 2);
+    Serial.println(" bytes total)...");
 
     frameBuffer = (uint8_t*)malloc(BUFFER_SIZE);
+    prevBuffer = (uint8_t*)malloc(BUFFER_SIZE);
 
-    if (frameBuffer == nullptr) {
-      Serial.println("ERROR: Failed to allocate frame buffer!");
+    if (frameBuffer == nullptr || prevBuffer == nullptr) {
+      Serial.println("ERROR: Failed to allocate frame buffers!");
+      if (frameBuffer) free(frameBuffer);
+      if (prevBuffer) free(prevBuffer);
       return false;
     }
 
     bufferAllocated = true;
-    Serial.println("Graphics: Frame buffer allocated");
+    Serial.println("Graphics: Frame buffers allocated");
     clearBuffer();
+    memset(prevBuffer, 0xFF, BUFFER_SIZE);  // Start with white
     return true;
   }
 
@@ -46,6 +51,21 @@ public:
   //===========================================================================
   static uint8_t* getBuffer() {
     return frameBuffer;
+  }
+
+  //===========================================================================
+  // Get previous frame buffer pointer (for partial refresh)
+  //===========================================================================
+  static uint8_t* getPrevBuffer() {
+    return prevBuffer;
+  }
+
+  //===========================================================================
+  // Copy current buffer to previous buffer (after display update)
+  //===========================================================================
+  static void copyToPrevBuffer() {
+    if (!bufferAllocated) return;
+    memcpy(prevBuffer, frameBuffer, BUFFER_SIZE);
   }
 
   //===========================================================================
@@ -284,10 +304,35 @@ public:
 
     Serial.println("Graphics: Test pattern drawn in buffer");
   }
+
+  //===========================================================================
+  // Draw bitmap from PROGMEM
+  //===========================================================================
+  static void drawBitmap(int x, int y, const unsigned char* bitmap, int w, int h, bool black = true) {
+    int bytesPerRow = (w + 7) / 8;  // Round up to full bytes
+
+    for (int row = 0; row < h; row++) {
+      for (int col = 0; col < w; col++) {
+        // Calculate byte and bit position (ROW-BASED indexing)
+        int byteIndex = row * bytesPerRow + col / 8;
+        int bitIndex = 7 - (col % 8);
+
+        // Read bit from PROGMEM
+        uint8_t byte = pgm_read_byte(&bitmap[byteIndex]);
+        bool pixelOn = (byte & (1 << bitIndex)) != 0;
+
+        // Draw pixel (inverted: 0 = black, 1 = white in bitmap)
+        if (!pixelOn) {
+          setPixel(x + col, y + row, black);
+        }
+      }
+    }
+  }
 };
 
 // Static member initialization
 uint8_t* Graphics::frameBuffer = nullptr;
+uint8_t* Graphics::prevBuffer = nullptr;
 bool Graphics::bufferAllocated = false;
 
 #endif
