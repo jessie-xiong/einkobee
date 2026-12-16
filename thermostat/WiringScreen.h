@@ -8,6 +8,10 @@
 #include "Screen.h"
 #include "ScreenManager.h"
 #include "ThermostatState.h"
+#include "Graphics.h"
+#include "Font.h"
+#include "DisplayHelper.h"
+#include "NookBear.h"
 
 class WiringScreen : public Screen {
 private:
@@ -36,13 +40,17 @@ public:
 
   //===========================================================================
   void draw() override {
-    Serial.println("\n╔═══════════════════════════════════════════════╗");
-    Serial.print("║  WIRING SETUP");
-    Serial.println("                        ■ 2 / 3   ║");
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║                                               ║");
-    Serial.println("║      SELECT THE TERMINALS YOU USE             ║");
-    Serial.println("║                                               ║");
+    Serial.println("WiringScreen: Drawing (VERTICAL 680x920)...");
+
+    // Clear buffer
+    Graphics::clearBuffer();
+
+    // Draw outer border
+    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
+
+    // Header
+    Font::drawString(SCREEN_WIDTH / 2 - 80, 50, "WIRING SETUP", 2, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 100, 90, "SELECT TERMINALS", 1, true);
 
     // Get current wiring state
     bool* terminals[TERMINAL_COUNT] = {
@@ -51,70 +59,47 @@ public:
       &thermostatState.wiringW2
     };
 
-    // Draw each terminal
+    // Draw 3 terminal options vertically
+    int startY = 160;
+    int spacing = 80;
+
     for (int i = 0; i < TERMINAL_COUNT; i++) {
+      int itemY = startY + (i * spacing);
       bool isSelected = (i == selectedTerminal);
       bool isEnabled = *terminals[i];
 
-      // Draw box around selected terminal
+      // Draw selection box if selected
       if (isSelected) {
-        Serial.print("║  ┌───────────────────────────────────────────┐  ║");
-      } else {
-        Serial.print("║  │                                           │  ║");
+        Graphics::drawRect(50, itemY - 5, SCREEN_WIDTH - 100, 65, true);
       }
-      Serial.println();
 
-      // Draw terminal info
-      Serial.print("║  │ ");
-      Serial.print(terminalLabels[i]);
+      // Draw terminal label and name
+      Font::drawString(70, itemY + 5, terminalLabels[i], 1, true);
+      Font::drawString(120, itemY + 5, terminalNames[i], 1, true);
 
-      // Pad label
-      int labelPad = 4 - strlen(terminalLabels[i]);
-      for (int j = 0; j < labelPad; j++) Serial.print(" ");
-
-      Serial.print(terminalNames[i]);
-
-      // Add padding
-      int namePad = 23 - strlen(terminalNames[i]);
-      for (int j = 0; j < namePad; j++) Serial.print(" ");
-
-      Serial.print(isEnabled ? "    SELECTED" : "NOT SELECTED");
-      Serial.println(" │  ║");
-
-      if (isSelected) {
-        Serial.print("║  └───────────────────────────────────────────┘  ║");
-      } else {
-        Serial.print("║  │                                           │  ║");
-      }
-      Serial.println();
+      // Draw status
+      Font::drawString(400, itemY + 5, isEnabled ? "[ON]" : "[OFF]", 1, true);
     }
 
-    Serial.println("║                                               ║");
-    Serial.println("║                   (ᵔᴥᵔ)                      ║");
-    Serial.println("║                                               ║");
+    // Draw Nook bear character
+    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    int charY = 480;
+    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
 
-    // Instruction text
-    Serial.print("║           Press OK to toggle ");
-    Serial.print(terminalLabels[selectedTerminal]);
-    Serial.print(".");
+    // Draw instruction
+    Font::drawString(60, 750, "Press OK to toggle", 1, true);
+    Font::drawString(260, 750, terminalLabels[selectedTerminal], 1, true);
 
-    int pad = 11 - strlen(terminalLabels[selectedTerminal]);
-    for (int i = 0; i < pad; i++) Serial.print(" ");
-    Serial.println("║");
+    // Bottom buttons
+    int menuY = SCREEN_HEIGHT - 60;
+    Font::drawString(50, menuY, "cancel", 1, true);
+    Font::drawString(200, menuY, "< prev", 1, true);
+    Font::drawString(400, menuY, "next >", 1, true);
+    Font::drawString(SCREEN_WIDTH - 110, menuY, "toggle", 1, true);
 
-    Serial.println("║                                               ║");
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║  CANCEL    < PREV      NEXT >        TOGGLE   ║");
-    Serial.println("╚═══════════════════════════════════════════════╝");
-    Serial.println();
-    Serial.print("Selected: ");
-    Serial.print(terminalLabels[selectedTerminal]);
-    Serial.print(" (");
-    Serial.print(terminalNames[selectedTerminal]);
-    Serial.print(") - ");
-    Serial.println(*terminals[selectedTerminal] ? "SELECTED" : "NOT SELECTED");
-    Serial.println("Press: a=CANCEL  s=PREV  d=NEXT  f=TOGGLE");
-    Serial.println();
+    // Send to display
+    DisplayHelper::displayBuffer();
+    Serial.println("WiringScreen: Display updated!");
   }
 
   //===========================================================================

@@ -8,6 +8,10 @@
 #include "Screen.h"
 #include "ScreenManager.h"
 #include "ThermostatState.h"
+#include "Graphics.h"
+#include "Font.h"
+#include "DisplayHelper.h"
+#include "NookBear.h"
 
 class LanguageScreen : public Screen {
 private:
@@ -42,65 +46,58 @@ public:
 
   //===========================================================================
   void draw() override {
-    Serial.println("\n╔═══════════════════════════════════════════════╗");
-    Serial.println("║                                               ║");
-    Serial.println("║                                               ║");
+    Serial.println("LanguageScreen: Drawing (VERTICAL 680x920)...");
 
-    // Draw language options horizontally
-    Serial.print("║           ");
+    // Clear buffer
+    Graphics::clearBuffer();
+
+    // Draw outer border
+    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
+
+    // Header
+    Font::drawString(SCREEN_WIDTH / 2 - 60, 50, "LANGUAGE", 2, true);
+
+    // Draw 3 language options horizontally
+    int startX = 60;
+    int spacing = 180;
+    int optionY = 160;
+
     for (int i = 0; i < LANGUAGE_COUNT; i++) {
-      Serial.print(languageCodes[i]);
-      Serial.print("         ");
-    }
-    Serial.println("    ║");
+      int itemX = startX + (i * spacing);
 
-    Serial.print("║        ");
-    for (int i = 0; i < LANGUAGE_COUNT; i++) {
-      Serial.print(languageNames[i]);
-
-      // Add spacing based on name length
-      int spaces = 11 - strlen(languageNames[i]);
-      for (int j = 0; j < spaces; j++) Serial.print(" ");
-    }
-    Serial.println("║");
-
-    // Draw selection arrow
-    Serial.print("║           ");
-    for (int i = 0; i < LANGUAGE_COUNT; i++) {
+      // Draw selection box if selected
       if (i == selectedLanguage) {
-        Serial.print("▲    ");
-      } else {
-        Serial.print("     ");
+        int textWidth = Font::getStringWidth(languageCodes[i], 1);
+        Graphics::drawRect(itemX - 5, optionY - 5, textWidth + 10, 30, true);
       }
-      Serial.print("     ");
+
+      // Draw language code
+      Font::drawString(itemX, optionY, languageCodes[i], 1, true);
     }
-    Serial.println("   ║");
 
-    Serial.println("║                                               ║");
-    Serial.println("║                   (ᵔᴥᵔ)                      ║");
-    Serial.println("║                                               ║");
+    // Draw Nook bear character
+    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    int charY = 350;
+    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
 
-    // Show description of selected language
-    Serial.print("║      ");
-    Serial.print(languageDescriptions[selectedLanguage]);
+    // Draw description of selected language
+    int descX = SCREEN_WIDTH / 2 - (Font::getStringWidth(languageDescriptions[selectedLanguage], 1) / 2);
+    Font::drawString(descX, 630, languageDescriptions[selectedLanguage], 1, true);
 
-    // Add padding
-    int padding = 39 - strlen(languageDescriptions[selectedLanguage]);
-    for (int i = 0; i < padding; i++) Serial.print(" ");
-    Serial.println("║");
+    // Draw current language indicator
+    Font::drawString(50, 730, "current:", 1, true);
+    Font::drawString(130, 730, languageNames[thermostatState.language], 1, true);
 
-    Serial.println("║                                               ║");
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║  BACK      < PREV      NEXT >          USE    ║");
-    Serial.println("╚═══════════════════════════════════════════════╝");
-    Serial.println();
-    Serial.print("Selected: ");
-    Serial.print(languageNames[selectedLanguage]);
-    Serial.print(" (Current: ");
-    Serial.print(languageNames[thermostatState.language]);
-    Serial.println(")");
-    Serial.println("Press: a=BACK  s=PREV  d=NEXT  f=USE");
-    Serial.println();
+    // Bottom buttons
+    int menuY = SCREEN_HEIGHT - 60;
+    Font::drawString(50, menuY, "back", 1, true);
+    Font::drawString(200, menuY, "< prev", 1, true);
+    Font::drawString(400, menuY, "next >", 1, true);
+    Font::drawString(SCREEN_WIDTH - 80, menuY, "use", 1, true);
+
+    // Send to display
+    DisplayHelper::displayBuffer();
+    Serial.println("LanguageScreen: Display updated!");
   }
 
   //===========================================================================

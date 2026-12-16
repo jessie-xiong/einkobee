@@ -8,6 +8,10 @@
 #include "Screen.h"
 #include "ScreenManager.h"
 #include "ThermostatState.h"
+#include "Graphics.h"
+#include "Font.h"
+#include "DisplayHelper.h"
+#include "NookBear.h"
 
 class CharacterScreen : public Screen {
 private:
@@ -42,73 +46,58 @@ public:
 
   //===========================================================================
   void draw() override {
-    Serial.println("\n╔═══════════════════════════════════════════════╗");
-    Serial.print("║  CHARACTER");
+    Serial.println("CharacterScreen: Drawing (VERTICAL 680x920)...");
 
-    // Show page number in top right
-    Serial.print("                        ■ 01 / 03   ║");
-    Serial.println();
+    // Clear buffer
+    Graphics::clearBuffer();
 
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║                                               ║");
+    // Draw outer border
+    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
 
-    // Draw character options horizontally
-    Serial.print("║        ");
+    // Header
+    Font::drawString(SCREEN_WIDTH / 2 - 70, 50, "CHARACTER", 2, true);
+
+    // Draw 3 character options horizontally
+    int startX = 70;
+    int spacing = 180;
+    int optionY = 160;
+
     for (int i = 0; i < CHARACTER_COUNT; i++) {
-      Serial.print(characterSprites[i]);
-      Serial.print("     ");
-    }
-    Serial.println("        ║");
+      int itemX = startX + (i * spacing);
 
-    Serial.print("║       ");
-    for (int i = 0; i < CHARACTER_COUNT; i++) {
-      Serial.print(characterNames[i]);
-
-      // Add spacing based on name length
-      int spaces = 8 - strlen(characterNames[i]);
-      for (int j = 0; j < spaces; j++) Serial.print(" ");
-    }
-    Serial.println("     ║");
-
-    // Draw selection arrow
-    Serial.print("║        ");
-    for (int i = 0; i < CHARACTER_COUNT; i++) {
+      // Draw selection box if selected
       if (i == selectedCharacter) {
-        Serial.print("  ▲   ");
-      } else {
-        Serial.print("      ");
+        int textWidth = Font::getStringWidth(characterNames[i], 1);
+        Graphics::drawRect(itemX - 5, optionY - 5, textWidth + 10, 30, true);
       }
-      Serial.print("  ");
+
+      // Draw character name
+      Font::drawString(itemX, optionY, characterNames[i], 1, true);
     }
-    Serial.println("       ║");
 
-    Serial.println("║                                               ║");
+    // Draw Nook bear character (large preview)
+    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    int charY = 350;
+    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
 
-    // Show large preview of selected character
-    Serial.println("║                   (ᵔᴥᵔ)                      ║");
-    Serial.println("║                                               ║");
+    // Draw description of selected character
+    int descX = SCREEN_WIDTH / 2 - (Font::getStringWidth(characterDescriptions[selectedCharacter], 1) / 2);
+    Font::drawString(descX, 630, characterDescriptions[selectedCharacter], 1, true);
 
-    // Show description of selected character
-    Serial.print("║           ");
-    Serial.print(characterDescriptions[selectedCharacter]);
+    // Draw current character indicator
+    Font::drawString(50, 730, "current:", 1, true);
+    Font::drawString(130, 730, characterNames[thermostatState.character], 1, true);
 
-    // Add padding
-    int padding = 34 - strlen(characterDescriptions[selectedCharacter]);
-    for (int i = 0; i < padding; i++) Serial.print(" ");
-    Serial.println("║");
+    // Bottom buttons
+    int menuY = SCREEN_HEIGHT - 60;
+    Font::drawString(50, menuY, "cancel", 1, true);
+    Font::drawString(200, menuY, "< prev", 1, true);
+    Font::drawString(400, menuY, "next >", 1, true);
+    Font::drawString(SCREEN_WIDTH - 80, menuY, "use", 1, true);
 
-    Serial.println("║                                               ║");
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║  CANCEL    < PREV      NEXT >          USE    ║");
-    Serial.println("╚═══════════════════════════════════════════════╝");
-    Serial.println();
-    Serial.print("Selected: ");
-    Serial.print(characterNames[selectedCharacter]);
-    Serial.print(" (Current: ");
-    Serial.print(characterNames[thermostatState.character]);
-    Serial.println(")");
-    Serial.println("Press: a=CANCEL  s=PREV  d=NEXT  f=USE");
-    Serial.println();
+    // Send to display
+    DisplayHelper::displayBuffer();
+    Serial.println("CharacterScreen: Display updated!");
   }
 
   //===========================================================================

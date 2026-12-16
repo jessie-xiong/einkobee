@@ -18,9 +18,10 @@ extern void Display_All_Black(void);
 extern void PIC_display(const unsigned char* picData);
 extern void PIC_display_Part_ALL(const unsigned char *bytes1, const unsigned char *bytes2);
 
-// Display dimensions for GDEH0576T81
+// Display dimensions for GDEH0576T81 (PHYSICAL)
 #define DISPLAY_WIDTH  920
 #define DISPLAY_HEIGHT 680
+// Note: SCREEN_WIDTH/HEIGHT in Graphics.h are LOGICAL (680x920 vertical)
 
 class DisplayHelper {
 public:
@@ -101,12 +102,22 @@ public:
   //===========================================================================
   static void displayBuffer() {
     Serial.println("DisplayHelper: Sending buffer to display (PARTIAL REFRESH)...");
+
+    unsigned long startTime = millis();
+
     // Don't reinit! Display was initialized with EPD_init_Part() at startup
     // Use partial refresh with old and new buffers
     PIC_display_Part_ALL(Graphics::getPrevBuffer(), Graphics::getBuffer());
+
+    unsigned long endTime = millis();
+    unsigned long duration = endTime - startTime;
+
     // Copy current to previous for next update
     Graphics::copyToPrevBuffer();
-    Serial.println("DisplayHelper: Buffer displayed (partial refresh)");
+
+    Serial.print("DisplayHelper: Buffer displayed (partial refresh took ");
+    Serial.print(duration);
+    Serial.println(" ms)");
   }
 
   //===========================================================================

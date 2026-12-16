@@ -12,6 +12,7 @@
 #include "Font.h"
 #include "DisplayHelper.h"
 #include "NookBear.h"
+#include "NookBearWarm.h"
 #include "MenuScreen.h"
 
 class HomeScreen : public Screen {
@@ -25,7 +26,7 @@ public:
 
   //===========================================================================
   void draw() override {
-    Serial.println("HomeScreen: Drawing UI to display...");
+    Serial.println("HomeScreen: Drawing UI (VERTICAL 680x920)...");
 
     // Clear buffer
     Graphics::clearBuffer();
@@ -33,37 +34,40 @@ public:
     // Draw outer border (20px margin)
     Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
 
-    // Draw inner content area border
-    Graphics::drawRect(40, 80, SCREEN_WIDTH - 80, SCREEN_HEIGHT - 160, true);
+    // Draw header: "e-inkobee" centered
+    int headerX = SCREEN_WIDTH / 2 - 70;
+    Font::drawString(headerX, 50, "e-inkobee", 2, true);
 
-    // Draw header: "nook." on left
-    Font::drawString(50, 50, "nook.", 1, true);
+    // Draw room name centered below
+    Font::drawString(SCREEN_WIDTH / 2 - 50, 90, "jb's house", 1, true);
 
-    // Draw room name top right
-    Font::drawString(SCREEN_WIDTH - 220, 50, "room pet / n01", 1, true);
+    // Draw mode indicator (top right)
+    Font::drawString(SCREEN_WIDTH - 80, 50, thermostatState.getModeName(), 1, true);
+    Graphics::fillRect(SCREEN_WIDTH - 95, 53, 8, 8, true);
 
-    // Draw mode indicator (top right of content area)
-    Font::drawString(SCREEN_WIDTH - 150, 110, thermostatState.getModeName(), 1, true);
-    Graphics::fillRect(SCREEN_WIDTH - 165, 113, 8, 8, true); // Square indicator
+    // Draw TARGET temp (centered, below header)
+    int targetX = SCREEN_WIDTH / 2 - 50;
+    Font::drawString(targetX, 140, "target", 1, true);
+    Font::drawInt(targetX + 10, 170, thermostatState.targetTemp, 2, true);
+    Font::drawString(targetX + 65, 170, "C", 2, true);
 
-    // Draw TARGET temp (small, top left of content)
-    Font::drawString(80, 150, "target", 1, true);
-    Font::drawInt(80, 180, thermostatState.targetTemp, 1, true);
-    Font::drawString(110, 180, "C", 1, true);
-
-    // Draw CURRENT temp (LARGE, center)
-    int tempX = SCREEN_WIDTH / 2 - 50;
-    int tempY = 280;
+    // Draw CURRENT temp (LARGE, centered)
+    int tempX = SCREEN_WIDTH / 2 - 70;
+    int tempY = 300;
     Font::drawInt(tempX, tempY, thermostatState.currentTemp, 3, true);
-    Font::drawString(tempX + 70, tempY + 10, "C", 2, true);
+    Font::drawString(tempX + 100, tempY + 15, "C", 2, true);
 
-    // Draw "room temp" label below
-    Font::drawString(tempX - 20, tempY + 60, "room temp", 1, true);
+    // Draw "room temp" label
+    Font::drawString(tempX - 10, tempY + 90, "room temp", 2, true);
 
-    // Draw Nook bear character
+    // Draw Nook bear character (warm bear when heating)
     int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
-    int charY = 390;
-    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
+    int charY = 500;
+    if (thermostatState.isHeating()) {
+      Graphics::drawBitmap(charX, charY, epd_bitmap_warmbear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true, true);
+    } else {
+      Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true, true);
+    }
 
     // Draw status message
     const char* status;
@@ -75,19 +79,18 @@ public:
       status = "cozy in here.";
     }
     int statusX = SCREEN_WIDTH / 2 - (Font::getStringWidth(status, 1) / 2);
-    Font::drawString(statusX, 520, status, 1, true);
+    Font::drawString(statusX, 750, status, 1, true);
 
-    // Draw bottom menu bar
-    int menuY = SCREEN_HEIGHT - 90;
+    // Draw bottom menu bar (HORIZONTAL layout)
+    int menuY = SCREEN_HEIGHT - 60;
     Font::drawString(60, menuY, "menu", 1, true);
-    Font::drawString(300, menuY, "-", 2, true);
-    Font::drawString(500, menuY, "+", 2, true);
-    Font::drawString(SCREEN_WIDTH - 120, menuY, "ok", 1, true);
+    Font::drawString(230, menuY, "-", 2, true);
+    Font::drawString(380, menuY, "+", 2, true);
+    Font::drawString(SCREEN_WIDTH - 80, menuY, "ok", 1, true);
 
     // Send to display
-    Serial.println("HomeScreen: Sending to display...");
-    DisplayHelper::displayBuffer();
     Serial.println("HomeScreen: Display updated!");
+    DisplayHelper::displayBuffer();
   }
 
   //===========================================================================

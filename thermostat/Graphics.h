@@ -7,10 +7,13 @@
 
 #include "Arduino.h"
 
-// Display dimensions
-#define SCREEN_WIDTH  920
-#define SCREEN_HEIGHT 680
-#define BUFFER_SIZE   (SCREEN_WIDTH * SCREEN_HEIGHT / 8)
+// Display dimensions (LOGICAL - vertical orientation)
+#define SCREEN_WIDTH  680
+#define SCREEN_HEIGHT 920
+// Physical display is 920x680, buffer size based on physical
+#define PHYSICAL_WIDTH  920
+#define PHYSICAL_HEIGHT 680
+#define BUFFER_SIZE   (PHYSICAL_WIDTH * PHYSICAL_HEIGHT / 8)
 
 class Graphics {
 private:
@@ -85,7 +88,7 @@ public:
   }
 
   //===========================================================================
-  // Flip buffer horizontally (mirror X axis)
+  // Flip buffer horizontally (mirror X axis) - operates on PHYSICAL dimensions
   // Call this AFTER drawing, BEFORE sending to display
   //===========================================================================
   static void flipBufferHorizontal() {
@@ -93,21 +96,21 @@ public:
 
     Serial.println("Graphics: Flipping buffer horizontally...");
 
-    uint8_t* tempRow = (uint8_t*)malloc(SCREEN_WIDTH / 8);
+    uint8_t* tempRow = (uint8_t*)malloc(PHYSICAL_WIDTH / 8);
     if (!tempRow) {
       Serial.println("ERROR: Failed to allocate temp buffer for flip!");
       return;
     }
 
-    // Flip each row
-    for (int y = 0; y < SCREEN_HEIGHT; y++) {
-      int rowStart = y * (SCREEN_WIDTH / 8);
+    // Flip each row (physical dimensions)
+    for (int y = 0; y < PHYSICAL_HEIGHT; y++) {
+      int rowStart = y * (PHYSICAL_WIDTH / 8);
 
       // Copy row to temp
-      memcpy(tempRow, &frameBuffer[rowStart], SCREEN_WIDTH / 8);
+      memcpy(tempRow, &frameBuffer[rowStart], PHYSICAL_WIDTH / 8);
 
       // Reverse bytes and bits in each byte
-      for (int x = 0; x < SCREEN_WIDTH / 8; x++) {
+      for (int x = 0; x < PHYSICAL_WIDTH / 8; x++) {
         uint8_t byte = tempRow[x];
         uint8_t flipped = 0;
 
@@ -119,7 +122,7 @@ public:
         }
 
         // Write to reversed position in row
-        frameBuffer[rowStart + (SCREEN_WIDTH / 8 - 1 - x)] = flipped;
+        frameBuffer[rowStart + (PHYSICAL_WIDTH / 8 - 1 - x)] = flipped;
       }
     }
 
@@ -129,17 +132,19 @@ public:
 
   //===========================================================================
   // Set pixel (x, y) - true=black, false=white
-  // Display shows horizontally mirrored, so flip X coordinate
+  // Rotated 90° CCW + Y-axis flip for vertical display
   //===========================================================================
   static void setPixel(int x, int y, bool black = true) {
     if (!bufferAllocated) return;
     if (x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT) return;
 
-    // Mirror X coordinate - display shows reversed
-    int x_mirrored = SCREEN_WIDTH - 1 - x;
+    // Map logical 680×920 to physical 920×680
+    // 90° counter-clockwise rotation + Y-axis flip
+    int physical_x = y;
+    int physical_y = x;
 
-    int byteIndex = (y * SCREEN_WIDTH + x_mirrored) / 8;
-    int bitIndex = 7 - (x_mirrored % 8);
+    int byteIndex = (physical_y * PHYSICAL_WIDTH + physical_x) / 8;
+    int bitIndex = 7 - (physical_x % 8);
 
     if (black) {
       frameBuffer[byteIndex] &= ~(1 << bitIndex); // Clear bit = black
@@ -155,11 +160,12 @@ public:
     if (!bufferAllocated) return false;
     if (x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT) return false;
 
-    // Mirror X coordinate to match setPixel
-    int x_mirrored = SCREEN_WIDTH - 1 - x;
+    // Map logical to physical (match setPixel - CCW + Y-axis flip)
+    int physical_x = y;
+    int physical_y = x;
 
-    int byteIndex = (y * SCREEN_WIDTH + x_mirrored) / 8;
-    int bitIndex = 7 - (x_mirrored % 8);
+    int byteIndex = (physical_y * PHYSICAL_WIDTH + physical_x) / 8;
+    int bitIndex = 7 - (physical_x % 8);
 
     return !(frameBuffer[byteIndex] & (1 << bitIndex)); // 0=black, 1=white
   }
@@ -308,7 +314,12 @@ public:
   //===========================================================================
   // Draw bitmap from PROGMEM
   //===========================================================================
-  static void drawBitmap(int x, int y, const unsigned char* bitmap, int w, int h, bool black = true) {
+  static void drawBitmap(int x, int y, const unsigned char* bitmap, int w, int h, bool black = true, bool clearFirst = false) {
+    // Clear the area first for partial refresh (much faster than pixel-by-pixel)
+    if (clearFirst) {
+      fillRect(x, y, w, h, false);
+    }
+
     int bytesPerRow = (w + 7) / 8;  // Round up to full bytes
 
     for (int row = 0; row < h; row++) {

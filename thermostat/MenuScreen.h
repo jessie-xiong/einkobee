@@ -41,7 +41,7 @@ public:
 
   //===========================================================================
   void draw() override {
-    Serial.println("MenuScreen: Drawing to display...");
+    Serial.println("MenuScreen: Drawing (VERTICAL 680x920)...");
 
     // Clear buffer
     Graphics::clearBuffer();
@@ -49,20 +49,18 @@ public:
     // Draw outer border
     Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
 
-    // Header
-    Font::drawString(50, 50, "nook.", 1, true);
-    Font::drawString(SCREEN_WIDTH - 220, 50, "room pet / n01", 1, true);
+    // Header centered
+    Font::drawString(SCREEN_WIDTH / 2 - 70, 50, "e-inkobee", 2, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 50, 90, "jb's house", 1, true);
 
-    // Draw inner content border
-    Graphics::drawRect(40, 80, SCREEN_WIDTH - 80, SCREEN_HEIGHT - 160, true);
+    // Draw FIRST 3 menu items HORIZONTALLY above bear
+    int topRowY = 180;
+    int topSpacing = 180;
+    int topStartX = 80;
 
-    // Draw menu items horizontally
-    int startX = 70;
-    int itemY = 150;
-    int spacing = 110;
-
-    for (int i = 0; i < MENU_COUNT; i++) {
-      int itemX = startX + (i * spacing);
+    for (int i = 0; i < 3; i++) {
+      int itemX = topStartX + (i * topSpacing);
+      int itemY = topRowY;
 
       // Draw item name
       if (i == selectedIndex) {
@@ -75,21 +73,41 @@ public:
       }
     }
 
-    // Draw Nook bear character (smaller, in menu)
+    // Draw Nook bear character
     int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
-    int charY = 240;
+    int charY = 350;
     Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
 
-    // Draw "current" label (moved down to be below bear)
-    Font::drawString(SCREEN_WIDTH / 2 - 50, 500, "current:", 1, true);
-    Font::drawString(SCREEN_WIDTH / 2 - 50, 530, menuItems[selectedIndex], 1, true);
+    // Draw LAST 2 menu items HORIZONTALLY below bear
+    int bottomRowY = 630;
+    int bottomSpacing = 240;
+    int bottomStartX = 120;
 
-    // Bottom buttons
-    int menuY = SCREEN_HEIGHT - 90;
-    Font::drawString(60, menuY, "back", 1, true);
-    Font::drawString(280, menuY, "< prev", 1, true);
-    Font::drawString(520, menuY, "next >", 1, true);
-    Font::drawString(SCREEN_WIDTH - 120, menuY, "open", 1, true);
+    for (int i = 3; i < MENU_COUNT; i++) {
+      int itemX = bottomStartX + ((i - 3) * bottomSpacing);
+      int itemY = bottomRowY;
+
+      // Draw item name
+      if (i == selectedIndex) {
+        // Selected item - draw box around it
+        int textWidth = Font::getStringWidth(menuItems[i], 1);
+        Graphics::drawRect(itemX - 5, itemY - 5, textWidth + 10, 30, true);
+        Font::drawString(itemX, itemY, menuItems[i], 1, true);
+      } else {
+        Font::drawString(itemX, itemY, menuItems[i], 1, true);
+      }
+    }
+
+    // Draw "current" label
+    Font::drawString(SCREEN_WIDTH / 2 - 40, 780, "current:", 1, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 40, 810, menuItems[selectedIndex], 1, true);
+
+    // Bottom buttons (HORIZONTAL layout)
+    int menuY = SCREEN_HEIGHT - 60;
+    Font::drawString(50, menuY, "back", 1, true);
+    Font::drawString(200, menuY, "< prev", 1, true);
+    Font::drawString(400, menuY, "next >", 1, true);
+    Font::drawString(SCREEN_WIDTH - 90, menuY, "open", 1, true);
 
     // Send to display
     DisplayHelper::displayBuffer();

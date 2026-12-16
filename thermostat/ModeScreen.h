@@ -8,6 +8,10 @@
 #include "Screen.h"
 #include "ScreenManager.h"
 #include "ThermostatState.h"
+#include "Graphics.h"
+#include "Font.h"
+#include "DisplayHelper.h"
+#include "NookBear.h"
 
 class ModeScreen : public Screen {
 private:
@@ -42,76 +46,58 @@ public:
 
   //===========================================================================
   void draw() override {
-    Serial.println("\n╔═══════════════════════════════════════════════╗");
-    Serial.print("║  SYSTEM MODE");
+    Serial.println("ModeScreen: Drawing (VERTICAL 680x920)...");
 
-    // Show current mode in top right
-    Serial.print("                    ■ ");
-    Serial.print(modeNames[thermostatState.systemMode]);
+    // Clear buffer
+    Graphics::clearBuffer();
 
-    // Add padding
-    int padding = 11 - strlen(modeNames[thermostatState.systemMode]);
-    for (int i = 0; i < padding; i++) Serial.print(" ");
-    Serial.println("║");
+    // Draw outer border
+    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
 
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║                                               ║");
+    // Header
+    Font::drawString(SCREEN_WIDTH / 2 - 70, 50, "SYSTEM MODE", 2, true);
 
-    // Draw mode options horizontally
-    Serial.print("║        ");
+    // Draw 3 mode options horizontally
+    int startX = 60;
+    int spacing = 180;
+    int optionY = 160;
+
     for (int i = 0; i < MODE_COUNT; i++) {
-      Serial.print(modeIcons[i]);
-      Serial.print("         ");
-    }
-    Serial.println("    ║");
+      int itemX = startX + (i * spacing);
 
-    Serial.print("║      ");
-    for (int i = 0; i < MODE_COUNT; i++) {
-      Serial.print(modeNames[i]);
-
-      // Add spacing based on name length
-      int spaces = 10 - strlen(modeNames[i]);
-      for (int j = 0; j < spaces; j++) Serial.print(" ");
-    }
-    Serial.println("║");
-
-    // Draw selection arrow
-    Serial.print("║      ");
-    for (int i = 0; i < MODE_COUNT; i++) {
+      // Draw selection box if selected
       if (i == selectedMode) {
-        Serial.print("  ▲  ");
-      } else {
-        Serial.print("     ");
+        int textWidth = Font::getStringWidth(modeNames[i], 1);
+        Graphics::drawRect(itemX - 5, optionY - 5, textWidth + 10, 30, true);
       }
-      Serial.print("     ");
+
+      // Draw mode name
+      Font::drawString(itemX, optionY, modeNames[i], 1, true);
     }
-    Serial.println("║");
 
-    Serial.println("║                                               ║");
-    Serial.println("║                   (ᵔᴥᵔ)                      ║");
-    Serial.println("║                                               ║");
+    // Draw Nook bear character
+    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    int charY = 350;
+    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
 
-    // Show description of selected mode
-    Serial.print("║           ");
-    Serial.print(modeDescriptions[selectedMode]);
+    // Draw description of selected mode
+    int descX = SCREEN_WIDTH / 2 - (Font::getStringWidth(modeDescriptions[selectedMode], 1) / 2);
+    Font::drawString(descX, 630, modeDescriptions[selectedMode], 1, true);
 
-    // Add padding
-    padding = 34 - strlen(modeDescriptions[selectedMode]);
-    for (int i = 0; i < padding; i++) Serial.print(" ");
-    Serial.println("║");
+    // Draw current mode indicator
+    Font::drawString(50, 730, "current:", 1, true);
+    Font::drawString(130, 730, modeNames[thermostatState.systemMode], 1, true);
 
-    Serial.println("║                                               ║");
-    Serial.println("╠═══════════════════════════════════════════════╣");
-    Serial.println("║  BACK      < PREV      NEXT >         APPLY   ║");
-    Serial.println("╚═══════════════════════════════════════════════╝");
-    Serial.println();
-    Serial.print("Selected: ");
-    Serial.print(modeNames[selectedMode]);
-    Serial.print(" (Current: ");
-    Serial.print(modeNames[thermostatState.systemMode]);
-    Serial.println(")");
-    Serial.println("Press: a=BACK  s=PREV  d=NEXT  f=APPLY");
-    Serial.println();
+    // Bottom buttons
+    int menuY = SCREEN_HEIGHT - 60;
+    Font::drawString(50, menuY, "back", 1, true);
+    Font::drawString(200, menuY, "< prev", 1, true);
+    Font::drawString(400, menuY, "next >", 1, true);
+    Font::drawString(SCREEN_WIDTH - 100, menuY, "apply", 1, true);
+
+    // Send to display
+    DisplayHelper::displayBuffer();
+    Serial.println("ModeScreen: Display updated!");
   }
 
   //===========================================================================
