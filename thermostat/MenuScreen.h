@@ -10,7 +10,7 @@
 #include "Graphics.h"
 #include "Font.h"
 #include "DisplayHelper.h"
-#include "NookBear.h"
+#include "NookCharacters.h"
 #include "ModeScreen.h"
 #include "WiringScreen.h"
 #include "CharacterScreen.h"
@@ -35,8 +35,8 @@ private:
   //===========================================================================
   void drawMenuIcon(int x, int y, int iconType) {
     int iconSize = 40;
-    int cx = x + 25;  // Center of icon area
-    int cy = y - 50;  // Above the text
+    int cx = x + 45;  // Center of icon area
+    int cy = y - 60;  // Above the text
 
     switch(iconType) {
       case 0: // MODE - Sun/Thermometer (thicker lines)
@@ -83,7 +83,7 @@ private:
         break;
 
       case 4: // LANGUAGE - "Aa" text
-        Font::drawString(cx - 15, cy - 15, "Aa", 2, true);
+        Font::drawString(cx - 15, cy + 2, "Aa", 1, true);
         break;
     }
   }
@@ -104,7 +104,7 @@ public:
     // Clear buffer
     Graphics::clearBuffer();
     int headerX = SCREEN_WIDTH / 2 - 50;
-    Font::drawString(headerX - 20, 50, "e-inkobee", 2, true)
+    Font::drawString(headerX - 20, 50, "e-inkobee", 2, true);
     Font::drawString(SCREEN_WIDTH - 80, 50, "jb's house", 1, true);
 
 
@@ -124,22 +124,23 @@ public:
       if (i == selectedIndex) {
         // Selected item - draw box around it
         int textWidth = Font::getStringWidth(menuItems[i], 1);
-        Graphics::drawRect(itemX - 5, itemY - 10, textWidth + 20, 30, true);
+        Graphics::drawRect(itemX - 6, itemY - 10, textWidth + 40, 60, true);
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
       } else {
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
       }
     }
 
-    // Draw Nook bear character
-    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    // Draw current character
+    const unsigned char* characterBitmap = getCharacterBitmap(thermostatState.character, false);
+    int charX = SCREEN_WIDTH / 2 - (CHARACTER_WIDTH / 2);
     int charY = 350;
-    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
+    Graphics::drawBitmap(charX, charY, characterBitmap, CHARACTER_WIDTH, CHARACTER_HEIGHT, true);
 
     // Draw LAST 2 menu items HORIZONTALLY below bear
     int bottomRowY = 800;
     int bottomSpacing = 240;
-    int bottomStartX = 120;
+    int bottomStartX = 140;
 
     for (int i = 3; i < MENU_COUNT; i++) {
       int itemX = bottomStartX + ((i - 3) * bottomSpacing);
@@ -165,7 +166,7 @@ public:
 
     // Bottom buttons (HORIZONTAL layout)
     int menuY = SCREEN_HEIGHT - 60;
-    Font::drawString(50, menuY, "back", 1, true);
+    Font::drawString(50, menuY, "home", 1, true);
     Font::drawString(200, menuY, "< prev", 1, true);
     Font::drawString(400, menuY, "next >", 1, true);
     Font::drawString(SCREEN_WIDTH - 90, menuY, "open", 1, true);

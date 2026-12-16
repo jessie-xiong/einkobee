@@ -11,8 +11,7 @@
 #include "Graphics.h"
 #include "Font.h"
 #include "DisplayHelper.h"
-#include "NookBear.h"
-#include "NookBearWarm.h"
+#include "NookCharacters.h"
 #include "MenuScreen.h"
 
 class HomeScreen : public Screen {
@@ -33,12 +32,12 @@ public:
 
     // Draw header: "e-inkobee" centered
     int headerX = SCREEN_WIDTH / 2 - 50;
-    Font::drawString(headerX - 50, 50, "e-inkobee", 2, true);
+    Font::drawString(headerX - 80, 70, "e-inkobee", 2, true);
 
     Font::drawString(50, 50, thermostatState.getModeName(), 1, true);
 
-    Font::drawString(SCREEN_WIDTH - 100, 50, "jb's", 1, true);
-    Font::drawString(SCREEN_WIDTH - 100, 70, "house", 1, true);
+    Font::drawString(SCREEN_WIDTH - 120, 50, "jb's", 1, true);
+    Font::drawString(SCREEN_WIDTH - 120, 80, "house", 1, true);
 
 
     // Draw TARGET temp (centered, below header)
@@ -46,9 +45,13 @@ public:
     Font::drawString(targetX - 100, 170, "target", 1, true);
 
     // Clear area behind target temp to erase old digits
-    Graphics::fillRect(targetX + 5, 165, 80, 50, true);  // White rectangle
+    Graphics::fillRect(targetX - 160, 100, 450, 100, false);  // Black outline rectangle
+
+    // Draw unfilled rectangle outline around target temp
+    Graphics::drawRect(targetX - 160, 100, 450, 100, true);  // Black outline rectangle
+
     Font::drawInt(targetX + 10, 170, thermostatState.targetTemp, 2, true);
-    Font::drawString(targetX + 120, 170, "C", 1, true);
+    Font::drawString(targetX + 30, 170, "C", 1, true);
 
     // Draw CURRENT temp (LARGE, centered)
     int tempX = SCREEN_WIDTH / 2 - 70;
@@ -57,21 +60,28 @@ public:
     // Clear area behind current temp to erase old digits
     Graphics::fillRect(tempX - 10, tempY - 10, 120, 70, false);  // White rectangle
     Font::drawInt(tempX, tempY, thermostatState.currentTemp, 3, true);
-    Font::drawString(tempX + 110, tempY, "C", 2, true);
+    Font::drawString(tempX + 180, tempY, "C", 2, true);
 
     // Draw "room temp" label
-    Font::drawString(tempX, tempY + 80, "room temp", 1, true);
+    Font::drawString(tempX, tempY + 60, "room temp", 1, true);
 
-    // Draw Nook bear character (warm bear when heating)
-    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
-    int charY = 500;
-    if (thermostatState.isHeating()) {
-      Graphics::drawBitmap(charX, charY, epd_bitmap_warmbear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true, true);
-    } else {
-      Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true, true);
-    }
+    // Draw character (switches to warm variant when at/above target temp)
+    int charX = SCREEN_WIDTH / 2 - (CHARACTER_WIDTH / 2);
+    int charY = 420;  // Moved up from 500 to 420
 
-    // Draw status message
+    // Clear character area first to prevent ghosting when switching
+    Graphics::fillRect(charX, charY, CHARACTER_WIDTH, CHARACTER_HEIGHT, true);
+
+    // Determine if warm mode should be active (temp >= target)
+    bool useWarmVariant = isWarmMode((float)thermostatState.currentTemp, (float)thermostatState.targetTemp);
+
+    // Get the correct character bitmap based on selected character and warm state
+    const unsigned char* characterBitmap = getCharacterBitmap(thermostatState.character, useWarmVariant);
+
+    // Draw the character
+    Graphics::drawBitmap(charX, charY, characterBitmap, CHARACTER_WIDTH, CHARACTER_HEIGHT, true, true);
+
+    // Draw status message (moved up to stay with bear)
     const char* status;
     if (thermostatState.isHeating()) {
       status = "warming up!";
@@ -81,7 +91,7 @@ public:
       status = "stay cozy ";
     }
     int statusX = SCREEN_WIDTH / 2 - (Font::getStringWidth(status, 1) / 2);
-    Font::drawString(statusX, 750, status, 1, true);
+    Font::drawString(statusX, 670, status, 1, true);  // Moved up from 750 to 670
 
     // Draw bottom menu bar (HORIZONTAL layout)
     int menuY = SCREEN_HEIGHT - 60;

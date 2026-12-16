@@ -11,7 +11,7 @@
 #include "Graphics.h"
 #include "Font.h"
 #include "DisplayHelper.h"
-#include "NookBear.h"
+#include "NookCharacters.h"
 
 class LanguageScreen : public Screen {
 private:
@@ -26,14 +26,14 @@ private:
 
   const char* languageNames[LANGUAGE_COUNT] = {
     "English",
-    "Español",
-    "Français"
+    "Espanol",
+    "Francais"
   };
 
   const char* languageDescriptions[LANGUAGE_COUNT] = {
     "Use English for the display.",
-    "Usar Español para la pantalla.",
-    "Utiliser le Français pour l'affichage."
+    "Usar Espanol para la pantalla.",
+    "Utiliser le Francais pour l'affichage."
   };
 
 public:
@@ -75,10 +75,11 @@ public:
       Font::drawString(itemX, optionY, languageCodes[i], 1, true);
     }
 
-    // Draw Nook bear character
-    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    // Draw current character
+    const unsigned char* characterBitmap = getCharacterBitmap(thermostatState.character, false);
+    int charX = SCREEN_WIDTH / 2 - (CHARACTER_WIDTH / 2);
     int charY = 350;
-    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
+    Graphics::drawBitmap(charX, charY, characterBitmap, CHARACTER_WIDTH, CHARACTER_HEIGHT, true);
 
     // Draw description of selected language
     int descX = SCREEN_WIDTH / 2 - (Font::getStringWidth(languageDescriptions[selectedLanguage], 1) / 2);

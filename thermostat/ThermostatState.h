@@ -20,7 +20,7 @@ public:
   // System mode: 0=HEAT, 1=COOL, 2=OFF
   int systemMode;
 
-  // Character: 0=NOOK, 1=PIP, 2=BUZZ
+  // Character: 0=BEAR, 1=BEE, 2=CAT
   int character;
 
   // Language: 0=EN, 1=ES, 2=FR
@@ -41,7 +41,7 @@ public:
     currentTemp = 20;
     targetTemp = 20;
     systemMode = 0;  // HEAT
-    character = 0;   // NOOK
+    character = 0;   // BEAR
     language = 0;    // EN
     wiringG = false;
     wiringY1 = false;
@@ -80,9 +80,9 @@ public:
   //===========================================================================
   const char* getCharacterName() {
     switch(character) {
-      case 0: return "nook";
-      case 1: return "pip";
-      case 2: return "buzz";
+      case 0: return "bear";
+      case 1: return "bee";
+      case 2: return "cat";
       default: return "unknown";
     }
   }

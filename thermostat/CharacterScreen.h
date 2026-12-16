@@ -11,7 +11,7 @@
 #include "Graphics.h"
 #include "Font.h"
 #include "DisplayHelper.h"
-#include "NookBear.h"
+#include "NookCharacters.h"
 
 class CharacterScreen : public Screen {
 private:
@@ -19,21 +19,21 @@ private:
 
   static const int CHARACTER_COUNT = 3;
   const char* characterNames[CHARACTER_COUNT] = {
-    "NOOK",
-    "PIP",
-    "BUZZ"
+    "BEAR",
+    "BEE",
+    "CAT"
   };
 
   const char* characterSprites[CHARACTER_COUNT] = {
-    "(ᵔᴥᵔ)",  // Nook - bunny
-    "(◕‿◕)",  // Pip - happy face
-    "(ಠ_ಠ)"   // Buzz - serious face
+    "(ᵔᴥᵔ)",  // Bear - friendly bear
+    "⌒°(❛ᴗ❛)°⌒",  // Bee - happy bee
+    "=^._.^="   // Cat - cute cat
   };
 
   const char* characterDescriptions[CHARACTER_COUNT] = {
-    "Nook · Sweater bunny",
-    "Pip · Happy helper",
-    "Buzz · Cool bee"
+    "Jessie · Friendly bear",
+    "Buzz · Happy bee",
+    "Mittens · Cozy cat"
   };
 
 public:
@@ -75,10 +75,11 @@ public:
       Font::drawString(itemX, optionY, characterNames[i], 1, true);
     }
 
-    // Draw Nook bear character (large preview)
-    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    // Draw selected character (large preview)
+    const unsigned char* characterBitmap = getCharacterBitmap(selectedCharacter, false);
+    int charX = SCREEN_WIDTH / 2 - (CHARACTER_WIDTH / 2);
     int charY = 350;
-    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
+    Graphics::drawBitmap(charX, charY, characterBitmap, CHARACTER_WIDTH, CHARACTER_HEIGHT, true);
 
     // Draw description of selected character
     int descX = SCREEN_WIDTH / 2 - (Font::getStringWidth(characterDescriptions[selectedCharacter], 1) / 2);

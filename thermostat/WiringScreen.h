@@ -11,7 +11,7 @@
 #include "Graphics.h"
 #include "Font.h"
 #include "DisplayHelper.h"
-#include "NookBear.h"
+#include "NookCharacters.h"
 
 class WiringScreen : public Screen {
 private:
@@ -21,7 +21,7 @@ private:
   const char* terminalLabels[TERMINAL_COUNT] = {
     "G",
     "Y1",
-    "W2"
+    "W2   "
   };
 
   const char* terminalNames[TERMINAL_COUNT] = {
@@ -45,12 +45,9 @@ public:
     // Clear buffer
     Graphics::clearBuffer();
 
-    // Draw outer border
-    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
-
     // Header
-    Font::drawString(SCREEN_WIDTH / 2 - 80, 50, "WIRING SETUP", 2, true);
-    Font::drawString(SCREEN_WIDTH / 2 - 100, 90, "SELECT TERMINALS", 1, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 100, 50, "WIRING", 2, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 130, 90, "SELECT TERMINALS", 1, true);
 
     // Get current wiring state
     bool* terminals[TERMINAL_COUNT] = {
@@ -70,21 +67,22 @@ public:
 
       // Draw selection box if selected
       if (isSelected) {
-        Graphics::drawRect(50, itemY - 15, SCREEN_WIDTH - 100, 65, true);
+        Graphics::drawRect(50, itemY + 5, SCREEN_WIDTH - 100, 65, true);
       }
 
       // Draw terminal label and name
       Font::drawString(70, itemY + 5, terminalLabels[i], 1, true);
-      Font::drawString(120, itemY + 5, terminalNames[i], 1, true);
+      Font::drawString(140, itemY + 5, terminalNames[i], 1, true);
 
       // Draw status
       Font::drawString(400, itemY + 5, isEnabled ? "[ON]" : "[OFF]", 1, true);
     }
 
-    // Draw Nook bear character
-    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    // Draw current character
+    const unsigned char* characterBitmap = getCharacterBitmap(thermostatState.character, false);
+    int charX = SCREEN_WIDTH / 2 - (CHARACTER_WIDTH / 2);
     int charY = 480;
-    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
+    Graphics::drawBitmap(charX, charY, characterBitmap, CHARACTER_WIDTH, CHARACTER_HEIGHT, true);
 
     // Draw instruction
     Font::drawString(60, 750, "Press OK to toggle", 1, true);
@@ -95,7 +93,7 @@ public:
     Font::drawString(50, menuY, "cancel", 1, true);
     Font::drawString(200, menuY, "< prev", 1, true);
     Font::drawString(400, menuY, "next >", 1, true);
-    Font::drawString(SCREEN_WIDTH - 110, menuY, "toggle", 1, true);
+    Font::drawString(SCREEN_WIDTH - 140, menuY, "toggle", 1, true);
 
     // Send to display
     DisplayHelper::displayBuffer();

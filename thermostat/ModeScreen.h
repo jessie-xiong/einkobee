@@ -11,7 +11,7 @@
 #include "Graphics.h"
 #include "Font.h"
 #include "DisplayHelper.h"
-#include "NookBear.h"
+#include "NookCharacters.h"
 
 class ModeScreen : public Screen {
 private:
@@ -75,10 +75,11 @@ public:
       Font::drawString(itemX, optionY, modeNames[i], 1, true);
     }
 
-    // Draw Nook bear character
-    int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
+    // Draw current character
+    const unsigned char* characterBitmap = getCharacterBitmap(thermostatState.character, false);
+    int charX = SCREEN_WIDTH / 2 - (CHARACTER_WIDTH / 2);
     int charY = 350;
-    Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
+    Graphics::drawBitmap(charX, charY, characterBitmap, CHARACTER_WIDTH, CHARACTER_HEIGHT, true);
 
     // Draw description of selected mode
     int descX = SCREEN_WIDTH / 2 - (Font::getStringWidth(modeDescriptions[selectedMode], 1) / 2);
