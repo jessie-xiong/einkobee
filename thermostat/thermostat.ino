@@ -60,6 +60,7 @@ void setup() {
 
   Serial.println("=== Ready! ===");
   Serial.println("Commands: a=Left/Back, s=Down/Prev, d=Up/Next, f=Right/OK");
+  Serial.println("Test: r=Refresh current screen (no stack operations)");
   Serial.println();
 }
 
@@ -80,6 +81,20 @@ void loop() {
       Serial.println(cmd);
 
       buttonHandler.handleButton(cmd, &screenManager);
+    }
+    // Test: refresh current screen without any stack operations
+    else if (cmd == 'r') {
+      Serial.println("=== REFRESH TEST (bypassing screen manager) ===");
+      unsigned long testStart = millis();
+
+      // Just redraw current screen directly
+      screenManager.getCurrentScreen()->draw();
+
+      unsigned long testEnd = millis();
+      Serial.print("Total time (draw + display): ");
+      Serial.print(testEnd - testStart);
+      Serial.println(" ms");
+      Serial.println("(Check DisplayHelper timing above for display-only time)");
     }
   }
 

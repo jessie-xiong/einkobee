@@ -223,11 +223,11 @@ void PIC_display(const unsigned char* picData)
 
 void EPD_init_Part(void)
 {
-  delay_xms(10);//At least 10ms delay 	
+  delay_xms(10);//At least 10ms delay
 	EPD_W21_RST_0;		// Module reset
-	delay_xms(10);//At least 10ms delay 
+	delay_xms(10);//At least 10ms delay
 	EPD_W21_RST_1;
-	delay_xms(10);//At least 10ms delay 
+	delay_xms(10);//At least 10ms delay
 	lcd_chkstatus();          //waiting for the electronic paper IC to release the idle signal
 
 	EPD_W21_WriteCMD(0x00);  //PSR
@@ -245,10 +245,10 @@ void EPD_init_Part(void)
 	EPD_W21_WriteDATA(0xC1);
 
 	EPD_W21_WriteCMD(0x30);// frame go with waveform
-	EPD_W21_WriteDATA(0x08); 	
+	EPD_W21_WriteDATA(0x02);  // FASTEST: 0x02 - minimal frames for speed
 
 	EPD_W21_WriteCMD(0x50);//CDI
-	EPD_W21_WriteDATA(0x77);  //border white
+	EPD_W21_WriteDATA(0x17);  // FASTEST: 0x17 - most aggressive timing
 
 	EPD_W21_WriteCMD(0x61);//0x61	
 	EPD_W21_WriteDATA(Source_BITS/256);	
@@ -276,9 +276,9 @@ void EPD_init_Part(void)
 	EPD_W21_WriteDATA(0x01);
 	
 	//Partial OTP
-	 EPD_W21_WriteCMD(0xE0); 
+	 EPD_W21_WriteCMD(0xE0);
 	 EPD_W21_WriteDATA(0x00);
-	 EPD_W21_WriteCMD(0xA5);      
+	 EPD_W21_WriteCMD(0xA5);
 	 lcd_chkstatus();   
 	 
 	 EPD_W21_WriteCMD(0x04); //Power on
