@@ -30,6 +30,64 @@ private:
     "language"
   };
 
+  //===========================================================================
+  // Draw icon above menu item (Tamagotchi style!)
+  //===========================================================================
+  void drawMenuIcon(int x, int y, int iconType) {
+    int iconSize = 40;
+    int cx = x + 25;  // Center of icon area
+    int cy = y - 50;  // Above the text
+
+    switch(iconType) {
+      case 0: // MODE - Sun/Thermometer (thicker lines)
+        Graphics::drawCircle(cx, cy, 15, true);
+        Graphics::drawCircle(cx, cy, 14, true);  // Double for thickness
+        // Sun rays (thicker - draw twice)
+        Graphics::drawLine(cx, cy - 20, cx, cy - 25, true);
+        Graphics::drawLine(cx + 1, cy - 20, cx + 1, cy - 25, true);
+        Graphics::drawLine(cx, cy + 20, cx, cy + 25, true);
+        Graphics::drawLine(cx + 1, cy + 20, cx + 1, cy + 25, true);
+        Graphics::drawLine(cx - 20, cy, cx - 25, cy, true);
+        Graphics::drawLine(cx - 20, cy + 1, cx - 25, cy + 1, true);
+        Graphics::drawLine(cx + 20, cy, cx + 25, cy, true);
+        Graphics::drawLine(cx + 20, cy + 1, cx + 25, cy + 1, true);
+        break;
+
+      case 1: // PHONE - Phone icon (thicker)
+        Graphics::drawRect(cx - 12, cy - 18, 24, 36, true);
+        Graphics::drawRect(cx - 11, cy - 17, 22, 34, true);  // Inner for thickness
+        Graphics::fillCircle(cx, cy + 12, 3, true);
+        Graphics::drawHLine(cx - 8, cy - 14, 16, true);
+        Graphics::drawHLine(cx - 8, cy - 13, 16, true);  // Thicker
+        break;
+
+      case 2: // WIRING - Plug icon (thicker)
+        Graphics::drawRect(cx - 15, cy - 10, 30, 20, true);
+        Graphics::drawRect(cx - 14, cy - 9, 28, 18, true);  // Inner for thickness
+        // Prongs (thicker)
+        Graphics::fillRect(cx - 9, cy - 20, 3, 10, true);
+        Graphics::fillRect(cx + 6, cy - 20, 3, 10, true);
+        // Wire (thicker)
+        Graphics::fillRect(cx - 4, cy + 15, 8, 2, true);
+        break;
+
+      case 3: // CHARACTER - Smiley face (thicker)
+        Graphics::drawCircle(cx, cy, 18, true);
+        Graphics::drawCircle(cx, cy, 17, true);  // Double for thickness
+        Graphics::fillCircle(cx - 8, cy - 5, 3, true);  // Eyes
+        Graphics::fillCircle(cx + 8, cy - 5, 3, true);
+        Graphics::drawCircle(cx, cy + 2, 10, true);     // Smile
+        Graphics::drawCircle(cx, cy + 2, 9, true);      // Thicker
+        Graphics::drawHLine(cx - 10, cy + 2, 20, false); // Erase top
+        Graphics::drawHLine(cx - 10, cy + 1, 20, false);
+        break;
+
+      case 4: // LANGUAGE - "Aa" text
+        Font::drawString(cx - 15, cy - 15, "Aa", 2, true);
+        break;
+    }
+  }
+
 public:
   MenuScreen() : selectedIndex(0) {}
 
@@ -45,28 +103,28 @@ public:
 
     // Clear buffer
     Graphics::clearBuffer();
+    int headerX = SCREEN_WIDTH / 2 - 50;
+    Font::drawString(headerX - 20, 50, "e-inkobee", 2, true)
+    Font::drawString(SCREEN_WIDTH - 80, 50, "jb's house", 1, true);
 
-    // Draw outer border
-    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
-
-    // Header centered
-    Font::drawString(SCREEN_WIDTH / 2 - 70, 50, "e-inkobee", 2, true);
-    Font::drawString(SCREEN_WIDTH / 2 - 50, 90, "jb's house", 1, true);
 
     // Draw FIRST 3 menu items HORIZONTALLY above bear
     int topRowY = 180;
     int topSpacing = 180;
-    int topStartX = 80;
+    int topStartX = 100;
 
     for (int i = 0; i < 3; i++) {
       int itemX = topStartX + (i * topSpacing);
       int itemY = topRowY;
 
+      // Draw icon above text
+      drawMenuIcon(itemX, itemY, i);
+
       // Draw item name
       if (i == selectedIndex) {
         // Selected item - draw box around it
         int textWidth = Font::getStringWidth(menuItems[i], 1);
-        Graphics::drawRect(itemX - 5, itemY - 5, textWidth + 10, 30, true);
+        Graphics::drawRect(itemX - 5, itemY - 10, textWidth + 20, 30, true);
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
       } else {
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
@@ -79,13 +137,16 @@ public:
     Graphics::drawBitmap(charX, charY, epd_bitmap_bear, NOOK_BEAR_WIDTH, NOOK_BEAR_HEIGHT, true);
 
     // Draw LAST 2 menu items HORIZONTALLY below bear
-    int bottomRowY = 630;
+    int bottomRowY = 800;
     int bottomSpacing = 240;
     int bottomStartX = 120;
 
     for (int i = 3; i < MENU_COUNT; i++) {
       int itemX = bottomStartX + ((i - 3) * bottomSpacing);
       int itemY = bottomRowY;
+
+      // Draw icon above text
+      drawMenuIcon(itemX, itemY, i);
 
       // Draw item name
       if (i == selectedIndex) {
@@ -99,8 +160,8 @@ public:
     }
 
     // Draw "current" label
-    Font::drawString(SCREEN_WIDTH / 2 - 40, 780, "current:", 1, true);
-    Font::drawString(SCREEN_WIDTH / 2 - 40, 810, menuItems[selectedIndex], 1, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 40,600, "current:", 1, true);
+    Font::drawString(SCREEN_WIDTH / 2 - 40, 650, menuItems[selectedIndex], 1, true);
 
     // Bottom buttons (HORIZONTAL layout)
     int menuY = SCREEN_HEIGHT - 60;

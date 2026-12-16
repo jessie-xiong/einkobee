@@ -31,34 +31,36 @@ public:
     // Clear buffer
     Graphics::clearBuffer();
 
-    // Draw outer border (20px margin)
-    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
-
     // Draw header: "e-inkobee" centered
-    int headerX = SCREEN_WIDTH / 2 - 70;
-    Font::drawString(headerX, 50, "e-inkobee", 2, true);
+    int headerX = SCREEN_WIDTH / 2 - 50;
+    Font::drawString(headerX - 50, 50, "e-inkobee", 2, true);
 
-    // Draw room name centered below
-    Font::drawString(SCREEN_WIDTH / 2 - 50, 90, "jb's house", 1, true);
+    Font::drawString(50, 50, thermostatState.getModeName(), 1, true);
 
-    // Draw mode indicator (top right)
-    Font::drawString(SCREEN_WIDTH - 80, 50, thermostatState.getModeName(), 1, true);
-    Graphics::fillRect(SCREEN_WIDTH - 95, 53, 8, 8, true);
+    Font::drawString(SCREEN_WIDTH - 100, 50, "jb's", 1, true);
+    Font::drawString(SCREEN_WIDTH - 100, 70, "house", 1, true);
+
 
     // Draw TARGET temp (centered, below header)
     int targetX = SCREEN_WIDTH / 2 - 50;
-    Font::drawString(targetX, 140, "target", 1, true);
+    Font::drawString(targetX - 100, 170, "target", 1, true);
+
+    // Clear area behind target temp to erase old digits
+    Graphics::fillRect(targetX + 5, 165, 80, 50, true);  // White rectangle
     Font::drawInt(targetX + 10, 170, thermostatState.targetTemp, 2, true);
-    Font::drawString(targetX + 65, 170, "C", 2, true);
+    Font::drawString(targetX + 120, 170, "C", 1, true);
 
     // Draw CURRENT temp (LARGE, centered)
     int tempX = SCREEN_WIDTH / 2 - 70;
     int tempY = 300;
+
+    // Clear area behind current temp to erase old digits
+    Graphics::fillRect(tempX - 10, tempY - 10, 120, 70, false);  // White rectangle
     Font::drawInt(tempX, tempY, thermostatState.currentTemp, 3, true);
-    Font::drawString(tempX + 100, tempY + 15, "C", 2, true);
+    Font::drawString(tempX + 110, tempY, "C", 2, true);
 
     // Draw "room temp" label
-    Font::drawString(tempX - 10, tempY + 90, "room temp", 2, true);
+    Font::drawString(tempX, tempY + 80, "room temp", 1, true);
 
     // Draw Nook bear character (warm bear when heating)
     int charX = SCREEN_WIDTH / 2 - (NOOK_BEAR_WIDTH / 2);
@@ -76,7 +78,7 @@ public:
     } else if (thermostatState.isCooling()) {
       status = "cooling down!";
     } else {
-      status = "cozy in here.";
+      status = "stay cozy ";
     }
     int statusX = SCREEN_WIDTH / 2 - (Font::getStringWidth(status, 1) / 2);
     Font::drawString(statusX, 750, status, 1, true);
@@ -86,7 +88,7 @@ public:
     Font::drawString(60, menuY, "menu", 1, true);
     Font::drawString(230, menuY, "-", 2, true);
     Font::drawString(380, menuY, "+", 2, true);
-    Font::drawString(SCREEN_WIDTH - 80, menuY, "ok", 1, true);
+//    Font::drawString(SCREEN_WIDTH - 80, menuY, "ok", 1, true);
 
     // Send to display
     Serial.println("HomeScreen: Display updated!");

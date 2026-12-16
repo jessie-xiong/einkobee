@@ -13,6 +13,25 @@
 #include "ButtonHandler.h"
 #include "HomeScreen.h"
 
+// LED Pins
+const int LED_RED = 1;    // Red LED - Heating
+const int LED_GREEN = 21;  // Green LED - Heating AND Cooling (active indicator)
+const int LED_BLUE = 19;   // Blue LED - Cooling
+
+// Physical Button Pins (adjust these to your actual wiring!)
+const int BTN_MENU = 26;   // Yellow button - MENU (left)
+const int BTN_MINUS = 25;  // Blue button - MINUS (down)
+const int BTN_PLUS = 32;   // Red button - PLUS (up)
+const int BTN_OK = 33;     // Green button - OK (right)
+
+// Button state tracking for debouncing
+bool lastBtnMenu = HIGH;
+bool lastBtnMinus = HIGH;
+bool lastBtnPlus = HIGH;
+bool lastBtnOk = HIGH;
+unsigned long lastDebounceTime = 0;
+const unsigned long debounceDelay = 50;  // 50ms debounce
+
 // Global objects
 ThermostatState thermostatState;
 ScreenManager screenManager;
@@ -35,6 +54,22 @@ void setup() {
   pinMode(23, OUTPUT);  //SDA
 
   Serial.println("Display pins initialized");
+
+  // Initialize physical button pins (INPUT_PULLUP = internal pull-up resistor)
+  pinMode(BTN_MENU, INPUT_PULLUP);
+  pinMode(BTN_MINUS, INPUT_PULLUP);
+  pinMode(BTN_PLUS, INPUT_PULLUP);
+  pinMode(BTN_OK, INPUT_PULLUP);
+  Serial.println("Physical buttons initialized (26=MENU, 25=MINUS, 32=PLUS, 33=OK)");
+
+  // Initialize LED pins
+  pinMode(LED_RED, OUTPUT);
+  pinMode(LED_GREEN, OUTPUT);
+  pinMode(LED_BLUE, OUTPUT);
+  digitalWrite(LED_RED, LOW);
+  digitalWrite(LED_GREEN, LOW);
+  digitalWrite(LED_BLUE, LOW);
+  Serial.println("LEDs initialized: Red(18), Green(23), Blue(19)");
 
   // Initialize graphics system
   Serial.println("Initializing graphics...");
@@ -96,6 +131,58 @@ void loop() {
       Serial.println(" ms");
       Serial.println("(Check DisplayHelper timing above for display-only time)");
     }
+  }
+
+  // Check physical buttons (INPUT_PULLUP, so LOW = pressed)
+  bool btnMenuPressed = (digitalRead(BTN_MENU) == LOW);
+  bool btnMinusPressed = (digitalRead(BTN_MINUS) == LOW);
+  bool btnPlusPressed = (digitalRead(BTN_PLUS) == LOW);
+  bool btnOkPressed = (digitalRead(BTN_OK) == LOW);
+
+  // Simple debouncing: only trigger on button press (transition from HIGH to LOW)
+  if (btnMenuPressed && !lastBtnMenu) {
+    Serial.println("Physical button pressed: MENU (GPIO 26)");
+    buttonHandler.handleButton('a', &screenManager);  // Map to 'a' (left/back)
+    lastDebounceTime = millis();
+  }
+  if (btnMinusPressed && !lastBtnMinus) {
+    Serial.println("Physical button pressed: MINUS (GPIO 25)");
+    buttonHandler.handleButton('s', &screenManager);  // Map to 's' (down/prev)
+    lastDebounceTime = millis();
+  }
+  if (btnPlusPressed && !lastBtnPlus) {
+    Serial.println("Physical button pressed: PLUS (GPIO 32)");
+    buttonHandler.handleButton('d', &screenManager);  // Map to 'd' (up/next)
+    lastDebounceTime = millis();
+  }
+  if (btnOkPressed && !lastBtnOk) {
+    Serial.println("Physical button pressed: OK (GPIO 33)");
+    buttonHandler.handleButton('f', &screenManager);  // Map to 'f' (right/OK)
+    lastDebounceTime = millis();
+  }
+
+  // Store button states for next loop
+  lastBtnMenu = btnMenuPressed;
+  lastBtnMinus = btnMinusPressed;
+  lastBtnPlus = btnPlusPressed;
+  lastBtnOk = btnOkPressed;
+
+  // Update LEDs based on heating/cooling state
+  if (thermostatState.isHeating()) {
+    // HEATING: Red + Green ON, Blue OFF
+    digitalWrite(LED_RED, HIGH);
+    digitalWrite(LED_GREEN, HIGH);
+    digitalWrite(LED_BLUE, LOW);
+  } else if (thermostatState.isCooling()) {
+    // COOLING: Green + Blue ON, Red OFF
+    digitalWrite(LED_RED, LOW);
+    digitalWrite(LED_GREEN, HIGH);
+    digitalWrite(LED_BLUE, HIGH);
+  } else {
+    // IDLE: All OFF
+    digitalWrite(LED_RED, LOW);
+    digitalWrite(LED_GREEN, LOW);
+    digitalWrite(LED_BLUE, LOW);
   }
 
   // Update current screen (draws to display if needed)

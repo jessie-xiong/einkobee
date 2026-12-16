@@ -27,10 +27,10 @@ typedef struct {
 } GFXfont;
 
 // Now include the font file (uses the types above)
-#include "Ecobee_Regular12pt7b.h"
+#include "Ecobee_Regular16pt7b.h"
 
 //===========================================================================
-// Font class - Ecobee Regular 12pt
+// Font class - Ecobee Regular 16pt
 //===========================================================================
 class Font {
 public:
@@ -39,7 +39,7 @@ public:
   //=========================================================================
   static void drawChar(int x, int y, char c, int scale = 1, bool black = true) {
     // Get font data
-    const GFXfont* font = &Ecobee_Regular12pt7b;
+    const GFXfont* font = &Ecobee_Regular16pt7b;
 
     // Check if character is in range
     if (c < font->first || c > font->last) {
@@ -92,7 +92,7 @@ public:
   // Draw a string
   //=========================================================================
   static void drawString(int x, int y, const char* str, int scale = 1, bool black = true) {
-    const GFXfont* font = &Ecobee_Regular12pt7b;
+    const GFXfont* font = &Ecobee_Regular16pt7b;
     int cursorX = x;
 
     while (*str) {
@@ -127,7 +127,7 @@ public:
   // Get string width in pixels
   //=========================================================================
   static int getStringWidth(const char* str, int scale = 1) {
-    const GFXfont* font = &Ecobee_Regular12pt7b;
+    const GFXfont* font = &Ecobee_Regular16pt7b;
     int width = 0;
 
     while (*str) {
@@ -150,7 +150,7 @@ public:
   // Get font height
   //=========================================================================
   static int getFontHeight(int scale = 1) {
-    return Ecobee_Regular12pt7b.yAdvance * scale;
+    return Ecobee_Regular16pt7b.yAdvance * scale;
   }
 };
 
