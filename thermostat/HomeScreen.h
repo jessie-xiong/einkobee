@@ -67,7 +67,7 @@ public:
 
     // Draw character (switches to warm variant when heating)
     int charX = SCREEN_WIDTH / 2 - (CHARACTER_WIDTH / 2);
-    int charY = 420;  // Moved up from 500 to 420
+    int charY = 440;  // Lowered by 20 pixels
 
     // Clear character area first to prevent ghosting when switching
     Graphics::fillRect(charX, charY, CHARACTER_WIDTH, CHARACTER_HEIGHT, true);
@@ -91,7 +91,7 @@ public:
       status = "stay cozy ";
     }
     int statusX = SCREEN_WIDTH / 2 - (Font::getStringWidth(status, 1) / 2);
-    Font::drawString(statusX, 670, status, 1, true);  // Moved up from 750 to 670
+    Font::drawString(statusX, 690, status, 1, true);  // Lowered by 20 pixels
 
     // Draw bottom menu bar (HORIZONTAL layout)
     int menuY = SCREEN_HEIGHT - 60;
