@@ -45,9 +45,14 @@ public:
     // Clear buffer
     Graphics::clearBuffer();
 
-    // Header
-    Font::drawString(SCREEN_WIDTH / 2 - 100, 50, "WIRING", 2, true);
-    Font::drawString(SCREEN_WIDTH / 2 - 130, 90, "SELECT TERMINALS", 1, true);
+    // Center the headers
+    int headerWidth = Font::getStringWidth("WIRING", 2);
+    int headerX = (SCREEN_WIDTH - headerWidth) / 2;
+    Font::drawString(headerX, 50, "WIRING", 2, true);
+
+    int subHeaderWidth = Font::getStringWidth("SELECT TERMINALS", 1);
+    int subHeaderX = (SCREEN_WIDTH - subHeaderWidth) / 2;
+    Font::drawString(subHeaderX, 90, "SELECT TERMINALS", 1, true);
 
     // Get current wiring state
     bool* terminals[TERMINAL_COUNT] = {
@@ -67,7 +72,7 @@ public:
 
       // Draw selection box if selected
       if (isSelected) {
-        Graphics::drawRect(50, itemY + 5, SCREEN_WIDTH - 100, 65, true);
+        Graphics::drawRect(50, itemY - 58, SCREEN_WIDTH - 100, 85, true);
       }
 
       // Draw terminal label and name
@@ -86,7 +91,7 @@ public:
 
     // Draw instruction
     Font::drawString(60, 750, "Press OK to toggle", 1, true);
-    Font::drawString(260, 750, terminalLabels[selectedTerminal], 1, true);
+//    Font::drawString(260, 750, terminalLabels[selectedTerminal], 1, true);
 
     // Bottom buttons
     int menuY = SCREEN_HEIGHT - 60;

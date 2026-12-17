@@ -40,9 +40,8 @@ public:
     Font::drawString(SCREEN_WIDTH - 120, 80, "house", 1, true);
 
 
-    // Draw TARGET temp (centered, below header)
+
     int targetX = SCREEN_WIDTH / 2 - 50;
-    Font::drawString(targetX - 100, 170, "target", 1, true);
 
     // Clear area behind target temp to erase old digits
     Graphics::fillRect(targetX - 160, 100, 450, 100, false);  // Black outline rectangle
@@ -50,8 +49,9 @@ public:
     // Draw unfilled rectangle outline around target temp
     Graphics::drawRect(targetX - 160, 100, 450, 100, true);  // Black outline rectangle
 
-    Font::drawInt(targetX + 10, 170, thermostatState.targetTemp, 2, true);
-    Font::drawString(targetX + 30, 170, "C", 1, true);
+    Font::drawInt(targetX + 15, 170, thermostatState.targetTemp, 2, true);
+    Font::drawString(targetX + 110, 170, "C", 1, true);
+    Font::drawString(targetX - 100, 160, "target", 1, true);
 
     // Draw CURRENT temp (LARGE, centered)
     int tempX = SCREEN_WIDTH / 2 - 70;
@@ -60,20 +60,20 @@ public:
     // Clear area behind current temp to erase old digits
     Graphics::fillRect(tempX - 10, tempY - 10, 120, 70, false);  // White rectangle
     Font::drawInt(tempX, tempY, thermostatState.currentTemp, 3, true);
-    Font::drawString(tempX + 180, tempY, "C", 2, true);
+    Font::drawString(tempX + 150, tempY, "C", 2, true);
 
     // Draw "room temp" label
     Font::drawString(tempX, tempY + 60, "room temp", 1, true);
 
-    // Draw character (switches to warm variant when at/above target temp)
+    // Draw character (switches to warm variant when heating)
     int charX = SCREEN_WIDTH / 2 - (CHARACTER_WIDTH / 2);
     int charY = 420;  // Moved up from 500 to 420
 
     // Clear character area first to prevent ghosting when switching
     Graphics::fillRect(charX, charY, CHARACTER_WIDTH, CHARACTER_HEIGHT, true);
 
-    // Determine if warm mode should be active (temp >= target)
-    bool useWarmVariant = isWarmMode((float)thermostatState.currentTemp, (float)thermostatState.targetTemp);
+    // Use warm variant when actively heating
+    bool useWarmVariant = isWarmMode(thermostatState.isHeating());
 
     // Get the correct character bitmap based on selected character and warm state
     const unsigned char* characterBitmap = getCharacterBitmap(thermostatState.character, useWarmVariant);

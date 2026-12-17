@@ -103,10 +103,13 @@ public:
 
     // Clear buffer
     Graphics::clearBuffer();
+    
+    // Draw header: "e-inkobee" centered
     int headerX = SCREEN_WIDTH / 2 - 50;
-    Font::drawString(headerX - 20, 50, "e-inkobee", 2, true);
-    Font::drawString(SCREEN_WIDTH - 80, 50, "jb's house", 1, true);
+    Font::drawString(headerX - 80, 70, "e-inkobee", 2, true);
 
+    Font::drawString(SCREEN_WIDTH - 120, 50, "jb's", 1, true);
+    Font::drawString(SCREEN_WIDTH - 120, 80, "house", 1, true);
 
     // Draw FIRST 3 menu items HORIZONTALLY above bear
     int topRowY = 180;
@@ -124,7 +127,7 @@ public:
       if (i == selectedIndex) {
         // Selected item - draw box around it
         int textWidth = Font::getStringWidth(menuItems[i], 1);
-        Graphics::drawRect(itemX - 6, itemY - 10, textWidth + 40, 60, true);
+        Graphics::drawRect(itemX - 15, itemY - 33, textWidth + 30, 45, true);
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
       } else {
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
@@ -153,16 +156,20 @@ public:
       if (i == selectedIndex) {
         // Selected item - draw box around it
         int textWidth = Font::getStringWidth(menuItems[i], 1);
-        Graphics::drawRect(itemX - 5, itemY - 5, textWidth + 10, 30, true);
+        Graphics::drawRect(itemX - 15, itemY - 33, textWidth + 30, 45, true);
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
       } else {
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
       }
     }
 
-    // Draw "current" label
-    Font::drawString(SCREEN_WIDTH / 2 - 40,600, "current:", 1, true);
-    Font::drawString(SCREEN_WIDTH / 2 - 40, 650, menuItems[selectedIndex], 1, true);
+    // Draw "current" label centered
+    int currentLabelWidth = Font::getStringWidth("current:", 1);
+    int currentValueWidth = Font::getStringWidth(menuItems[selectedIndex], 1);
+    int totalWidth = currentLabelWidth + 10 + currentValueWidth;
+    int currentStartX = (SCREEN_WIDTH - totalWidth) / 2;
+    Font::drawString(currentStartX, 630, "current:", 1, true);
+    Font::drawString(currentStartX + currentLabelWidth + 10, 630, menuItems[selectedIndex], 1, true);
 
     // Bottom buttons (HORIZONTAL layout)
     int menuY = SCREEN_HEIGHT - 60;

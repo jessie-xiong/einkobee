@@ -31,11 +31,11 @@ def image_to_bitmap_header(image_path, output_path, bitmap_name, width=170, heig
                 x = x_byte * 8 + bit
                 if x < width:
                     pixel_index = y * width + x
-                    # In E-ink: 0 = black, 1 = white (inverted from normal)
+                    # E-ink bitmap: 1 = white, 0 = black
                     if pixels[pixel_index] == 0:  # Black pixel in source
-                        byte_val |= (1 << (7 - bit))  # Set bit to 1 for white in output
-                    else:  # White pixel in source
                         pass  # Leave as 0 for black in output
+                    else:  # White pixel in source
+                        byte_val |= (1 << (7 - bit))  # Set bit to 1 for white in output
             bitmap_data.append(byte_val)
 
     # Generate header file

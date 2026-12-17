@@ -22,8 +22,8 @@
 // Character type enum - 0=Bear, 1=Bee, 2=Cat
 enum CharacterType {
   CHAR_BEAR = 0,
-  CHAR_BEE = 1,
-  CHAR_CAT = 2,
+  CHAR_BEE = 2,
+  CHAR_CAT = 1,
   CHAR_COUNT = 3  // Total number of base characters
 };
 
@@ -31,11 +31,12 @@ enum CharacterType {
 // Order: bear, bee, cat, warm_bear, warm_bee, warm_cat
 const unsigned char* const epd_bitmap_allArray[6] PROGMEM = {
   epd_bitmap_bear,       // 0 - CHAR_BEAR normal
-  epd_bitmap_bee,        // 1 - CHAR_BEE normal
   epd_bitmap_cat,        // 2 - CHAR_CAT normal
+    epd_bitmap_bee,        // 1 - CHAR_BEE normal
   epd_bitmap_warm_bear,  // 3 - CHAR_BEAR warm
-  epd_bitmap_warm_bee,   // 4 - CHAR_BEE warm
-  epd_bitmap_warm_cat    // 5 - CHAR_CAT warm
+  epd_bitmap_warm_cat,    // 5 - CHAR_CAT warm
+    epd_bitmap_warm_bee,   // 4 - CHAR_BEE warm
+
 };
 
 //=============================================================================
@@ -61,10 +62,10 @@ inline const unsigned char* getCharacterBitmap(CharacterType charType) {
 }
 
 //=============================================================================
-// Determine if warm mode should be active based on temperature
+// Determine if warm mode should be active (shows when heating)
 //=============================================================================
-inline bool isWarmMode(float currentTemp, float setpoint) {
-  return currentTemp >= setpoint;
+inline bool isWarmMode(bool heating) {
+  return heating;
 }
 
 #endif // NOOK_CHARACTERS_H

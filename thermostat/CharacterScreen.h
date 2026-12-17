@@ -20,20 +20,20 @@ private:
   static const int CHARACTER_COUNT = 3;
   const char* characterNames[CHARACTER_COUNT] = {
     "BEAR",
-    "BEE",
-    "CAT"
+    "CAT",
+    "BEE"
   };
 
   const char* characterSprites[CHARACTER_COUNT] = {
     "(ᵔᴥᵔ)",  // Bear - friendly bear
-    "⌒°(❛ᴗ❛)°⌒",  // Bee - happy bee
-    "=^._.^="   // Cat - cute cat
+    "=^._.^=",  // Cat - cute cat
+    "⌒°(❛ᴗ❛)°⌒"   // Bee - happy bee
   };
 
   const char* characterDescriptions[CHARACTER_COUNT] = {
-    "Jessie · Friendly bear",
-    "Buzz · Happy bee",
-    "Mittens · Cozy cat"
+    "Jessie the bear",
+    "Bianca the cat",
+    "PC the bee"
   };
 
 public:
@@ -54,8 +54,10 @@ public:
     // Draw outer border
     Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
 
-    // Header
-    Font::drawString(SCREEN_WIDTH / 2 - 70, 50, "CHARACTER", 2, true);
+    // Center the header
+    int headerWidth = Font::getStringWidth("CHARACTER", 2);
+    int headerX = (SCREEN_WIDTH - headerWidth) / 2;
+    Font::drawString(headerX, 50, "CHARACTER", 2, true);
 
     // Draw 3 character options horizontally
     int startX = 70;
@@ -68,7 +70,7 @@ public:
       // Draw selection box if selected
       if (i == selectedCharacter) {
         int textWidth = Font::getStringWidth(characterNames[i], 1);
-        Graphics::drawRect(itemX - 5, optionY - 5, textWidth + 10, 30, true);
+        Graphics::drawRect(itemX - 15, optionY - 33, textWidth + 30, 45, true);
       }
 
       // Draw character name
@@ -85,9 +87,14 @@ public:
     int descX = SCREEN_WIDTH / 2 - (Font::getStringWidth(characterDescriptions[selectedCharacter], 1) / 2);
     Font::drawString(descX, 630, characterDescriptions[selectedCharacter], 1, true);
 
-    // Draw current character indicator
-    Font::drawString(50, 730, "current:", 1, true);
-    Font::drawString(130, 730, characterNames[thermostatState.character], 1, true);
+
+    // Draw current character indicator centered
+    int currentLabelWidth = Font::getStringWidth("current:", 1);
+    int currentValueWidth = Font::getStringWidth(characterNames[thermostatState.character], 1);
+    int totalWidth = currentLabelWidth + 10 + currentValueWidth;
+    int currentStartX = (SCREEN_WIDTH - totalWidth) / 2;
+    Font::drawString(currentStartX, 730, "current:", 1, true);
+    Font::drawString(currentStartX + currentLabelWidth + 10, 730, characterNames[thermostatState.character], 1, true);
 
     // Bottom buttons
     int menuY = SCREEN_HEIGHT - 60;
