@@ -14,7 +14,7 @@
 #include "HomeScreen.h"
 
 // LED Pins
-const int LED_RED = 1;    // Red LED - Heating
+const int LED_RED = 22;   // Red LED - Heating (was GPIO 1 = UART TX, which silenced Serial output)
 const int LED_GREEN = 21;  // Green LED - Heating AND Cooling (active indicator)
 const int LED_BLUE = 19;   // Blue LED - Cooling
 
@@ -52,6 +52,8 @@ void setup() {
   pinMode(A17, OUTPUT); //CS
   pinMode(18, OUTPUT);  //SCL
   pinMode(23, OUTPUT);  //SDA
+  digitalWrite(A17, HIGH); //CS idle high before the first command
+  EPD_W21_SPI_begin();
 
   Serial.println("Display pins initialized");
 
@@ -69,7 +71,7 @@ void setup() {
   digitalWrite(LED_RED, LOW);
   digitalWrite(LED_GREEN, LOW);
   digitalWrite(LED_BLUE, LOW);
-  Serial.println("LEDs initialized: Red(18), Green(23), Blue(19)");
+  Serial.println("LEDs initialized: Red(22), Green(21), Blue(19)");
 
   // Initialize graphics system
   Serial.println("Initializing graphics...");
@@ -86,7 +88,7 @@ void setup() {
 
   // Now switch to PARTIAL REFRESH MODE for fast updates
   Serial.println("Enabling partial refresh mode...");
-  EPD_init_Part();
+  EPD_init_Part();  // ends powered on; DisplayHelper::idle() powers off after the first draw
   Serial.println("Partial refresh enabled!");
 
   // Initialize screen manager and show home screen
@@ -187,6 +189,7 @@ void loop() {
 
   // Update current screen (draws to display if needed)
   screenManager.update();
+  DisplayHelper::idle();  // power the panel off after updates stop
 
   delay(50);  // Longer delay for E-ink refresh
 }

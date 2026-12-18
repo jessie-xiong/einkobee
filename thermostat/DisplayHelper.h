@@ -12,6 +12,7 @@
 // Forward declarations for EPD functions
 extern void EPD_init(void);
 extern void EPD_sleep(void);
+extern void EPD_init_Part(void);
 extern void EPD_update(void);
 extern void Display_All_White(void);
 extern void Display_All_Black(void);
@@ -100,14 +101,67 @@ public:
   //===========================================================================
   // Display frame buffer on screen (PARTIAL REFRESH)
   //===========================================================================
+  // Vendor rule: a full refresh at least every 5 partial updates, to clear ghosting.
+  static const int FULL_REFRESH_EVERY = 5;
+  // Deep-sleep the panel this long after the last update; it must not stay powered (vendor: shortens life).
+  // Sleeping after every update instead would cost ~234 ms each time.
+  static const unsigned long POWER_OFF_AFTER_MS = 3000;
+
+  static bool& poweredOn() { static bool on = true; return on; }  // setup() leaves the panel on after EPD_init_Part()
+  static unsigned long& lastUpdateMs() { static unsigned long t = 0; return t; }
+
+  //===========================================================================
+  // Call from loop(): deep-sleeps the panel once it has been idle.
+  //===========================================================================
+  static void idle() {
+    if (poweredOn() && millis() - lastUpdateMs() > POWER_OFF_AFTER_MS) {
+      EPD_sleep();
+      poweredOn() = false;
+      Serial.println("DisplayHelper: Panel asleep (idle)");
+    }
+  }
+
+  //===========================================================================
+  // Full refresh of the current frame buffer (flashes; clears ghosting).
+  // Leaves the panel in partial mode, powered off, ready for displayBuffer().
+  //===========================================================================
+  static void fullRefresh() {
+    unsigned long startTime = millis();
+    EPD_init();
+    PIC_display(Graphics::getBuffer());
+    EPD_sleep();
+    EPD_init_Part();  // ends powered on
+    poweredOn() = true;
+    lastUpdateMs() = millis();
+    Graphics::copyToPrevBuffer();
+    Serial.print("DisplayHelper: Full refresh took ");
+    Serial.print(millis() - startTime);
+    Serial.println(" ms");
+  }
+
+  //===========================================================================
+  // Display frame buffer on screen (PARTIAL REFRESH, full every Nth update)
+  //===========================================================================
   static void displayBuffer() {
+    static int partialCount = 0;
+    if (++partialCount >= FULL_REFRESH_EVERY) {
+      partialCount = 0;
+      fullRefresh();
+      return;
+    }
+
     Serial.println("DisplayHelper: Sending buffer to display (PARTIAL REFRESH)...");
 
     unsigned long startTime = millis();
 
-    // Don't reinit! Display was initialized with EPD_init_Part() at startup
-    // Use partial refresh with old and new buffers
+    // Panel stays in partial mode between updates; idle() puts it to sleep when updates stop.
+    // Panel stays in partial mode between updates; idle() puts it to sleep when updates stop.
+    if (!poweredOn()) {
+      EPD_init_Part();
+      poweredOn() = true;
+    }
     PIC_display_Part_ALL(Graphics::getPrevBuffer(), Graphics::getBuffer());
+    lastUpdateMs() = millis();
 
     unsigned long endTime = millis();
     unsigned long duration = endTime - startTime;
@@ -119,6 +173,7 @@ public:
     Serial.print(duration);
     Serial.println(" ms)");
   }
+
 
   //===========================================================================
   // Test pattern - SIMPLE "HELLO" test to figure out orientation

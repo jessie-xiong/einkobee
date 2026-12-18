@@ -157,57 +157,40 @@ void Display_All_Black(void)
 
 }
 
+// One panel row: 2 bits per pixel, so Source_BITS/4 bytes. Rows go out in one SPI burst.
+static unsigned char rowBuf[Source_BITS / 4];
+
 void Display_All_White(void)
 {
-  unsigned long i;
- 
   EPD_W21_WriteCMD(0x10);
 	lcd_chkstatus();
-	for(i=0;i<ALLSCREEN_BYTES*2;i++)
-	{
-		EPD_W21_WriteDATA(0xFF);
-	}
-  
+	memset(rowBuf, 0xFF, sizeof rowBuf);
+	for (int row = 0; row < Gate_BITS; row++)
+		EPD_W21_WriteDATA_Bytes(rowBuf, sizeof rowBuf);
+	
 	 EPD_update();	
+}
+
+// Expand 4 one-bit pixels (MSB first) to 4 two-bit pixels: 1 -> 11 (white), 0 -> 00 (black).
+static unsigned char expandNibble(unsigned char nibble)
+{
+  unsigned char out = 0;
+  for (int k = 3; k >= 0; k--)
+    if (nibble & (1 << k)) out |= 0x03 << (2 * k);
+  return out;
 }
 
 void EPD_W21_WriteDATA_1To2(const unsigned char* picData)
 {
-  int i,k;
-	char temp1,temp2,temp3;
-	for(i=0;i<ALLSCREEN_BYTES;i++)
-	{ 
-		temp3=0;
-			temp1 = picData[i];  //1bit
-			for(k=0;k<4;k++)
-			{
-			temp2=temp1&0x80;
-			if(temp2==0x80)
-				temp3 |= 0x03;//white
-			else if(temp2==0x00)
-				temp3 |= 0x00;  //black
-			if(k<=2)
-			{
-			temp3 <<= 2;	
-			}	
-			temp1 <<= 1;			
-		 }
-		 EPD_W21_WriteDATA(temp3);	
-		temp3=0;
-			for(k=0;k<4;k++)
-			{
-			temp2 = temp1&0x80;
-			if(temp2==0x80)
-				temp3 |= 0x03;//white
-			else if(temp2==0x00)
-				temp3 |= 0x00;  //black
-			if(k<=2)
-			{
-			temp3 <<= 2;	
-			}	
-			temp1 <<= 1;			
-		 }
-			EPD_W21_WriteDATA(temp3);				 
+  for (int row = 0; row < Gate_BITS; row++)
+  {
+    const unsigned char* src = picData + row * (Source_BITS / 8);
+    for (int j = 0; j < Source_BITS / 8; j++)
+    {
+      rowBuf[2 * j] = expandNibble(src[j] >> 4);
+      rowBuf[2 * j + 1] = expandNibble(src[j] & 0x0F);
+    }
+    EPD_W21_WriteDATA_Bytes(rowBuf, sizeof rowBuf);
   }
 }
 
@@ -245,7 +228,7 @@ void EPD_init_Part(void)
 	EPD_W21_WriteDATA(0xC1);
 
 	EPD_W21_WriteCMD(0x30);// frame go with waveform
-	EPD_W21_WriteDATA(0x02);  // FASTEST: 0x02 - minimal frames for speed
+	EPD_W21_WriteDATA(0x08);  // vendor value. 0x87 was faster (540 ms) but partial updates came out blank after sleep or power cycle
 
 	EPD_W21_WriteCMD(0x50);//CDI
 	EPD_W21_WriteDATA(0x17);  // FASTEST: 0x17 - most aggressive timing
@@ -348,41 +331,33 @@ lcd_chkstatus();
 
 }
 
-void bitInterleave(const unsigned char bytes1, const unsigned char bytes2)
-	{
-   int i; 
-    unsigned short result=0; 	
-    for (i = 0; i < 8; i++) {
-      
-           
-        result |= ((bytes1 >> (7 - i)) & 1) << (2 * (7-i)+1);
-        result |= ((bytes2 >> (7 - i)) & 1) << (2 * (7-i));
-              
-        if(i == 3)
-          EPD_W21_WriteDATA(result >> 8);
-   
-        
-        if(i == 7)
-          EPD_W21_WriteDATA(result);  
-    }  
+// Old/new image bits for 8 pixels -> 16 bits: bit 2p+1 = old pixel p, bit 2p = new pixel p.
+static unsigned short bitInterleave(const unsigned char bytes1, const unsigned char bytes2)
+{
+  unsigned short result = 0;
+  for (int p = 0; p < 8; p++)
+  {
+    result |= ((bytes1 >> p) & 1) << (2 * p + 1);
+    result |= ((bytes2 >> p) & 1) << (2 * p);
+  }
+  return result;
 }
 void PIC_display_Part_ALL(const unsigned char *bytes1, const unsigned char *bytes2)
 {
-	unsigned int i,j,pcnt,pcnt1;
-
 	EPD_W21_WriteCMD(0x10);   // DTM1 Write
 	lcd_chkstatus(); 
-					
-	pcnt = 0;
 
-	for(i=0; i <680; i++)							
+	unsigned int pcnt = 0;
+	for (int row = 0; row < Gate_BITS; row++)
 	{
-
-		for(j=0; j<115; j++)						
+		for (int j = 0; j < Source_BITS / 8; j++)
 		{
-			bitInterleave(bytes1[pcnt],bytes2[pcnt]); 
-			pcnt++;						
-		}     
+			unsigned short v = bitInterleave(bytes1[pcnt], bytes2[pcnt]);
+			rowBuf[2 * j] = v >> 8;
+			rowBuf[2 * j + 1] = v & 0xFF;
+			pcnt++;
+		}
+		EPD_W21_WriteDATA_Bytes(rowBuf, sizeof rowBuf);
 	}
 	EPD_update();
 
