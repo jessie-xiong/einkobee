@@ -32,6 +32,14 @@ void EPD_W21_WriteDATA(unsigned char datas)
 	SPI_Write(datas);
 	EPD_W21_CS_1;
 }
+// SPI write a block of data with one CS/DC setup.
+void EPD_W21_WriteDATA_Bytes(const unsigned char* data, size_t len)
+{
+	EPD_W21_CS_0;
+	EPD_W21_DC_1;
+	SPI.writeBytes(data, len);
+	EPD_W21_CS_1;
+}
 unsigned char EPD_W21_ReadDATA(void)
 {
 	
