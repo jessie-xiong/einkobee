@@ -72,7 +72,7 @@ public:
 
       // Draw selection box if selected
       if (isSelected) {
-        Graphics::drawRect(50, itemY - 58, SCREEN_WIDTH - 100, 85, true);
+        Graphics::drawRoundRect(50, itemY - 58, SCREEN_WIDTH - 100, 85, 10, true);
       }
 
       // Draw terminal label and name

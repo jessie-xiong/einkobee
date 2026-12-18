@@ -67,7 +67,7 @@ public:
       // Draw selection box if selected
       if (i == selectedMode) {
         int textWidth = Font::getStringWidth(modeNames[i], 1);
-        Graphics::drawRect(itemX - 15, optionY - 33, textWidth + 30, 45, true);
+        Graphics::drawRoundRect(itemX - 15, optionY - 33, textWidth + 30, 45, 10, true);
       }
 
       // Draw mode name

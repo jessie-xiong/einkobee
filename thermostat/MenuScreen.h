@@ -83,7 +83,7 @@ private:
         break;
 
       case 4: // LANGUAGE - "Aa" text
-        Font::drawString(cx - 15, cy + 2, "Aa", 1, true);
+        Font::drawString(cx - 15, cy, "Aa", 1, true);
         break;
     }
   }
@@ -127,7 +127,7 @@ public:
       if (i == selectedIndex) {
         // Selected item - draw box around it
         int textWidth = Font::getStringWidth(menuItems[i], 1);
-        Graphics::drawRect(itemX - 15, itemY - 33, textWidth + 30, 45, true);
+        Graphics::drawRoundRect(itemX - 15, itemY - 33, textWidth + 30, 45, 10, true);
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
       } else {
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
@@ -156,7 +156,7 @@ public:
       if (i == selectedIndex) {
         // Selected item - draw box around it
         int textWidth = Font::getStringWidth(menuItems[i], 1);
-        Graphics::drawRect(itemX - 15, itemY - 33, textWidth + 30, 45, true);
+        Graphics::drawRoundRect(itemX - 15, itemY - 33, textWidth + 30, 45, 10, true);
         Font::drawString(itemX, itemY, menuItems[i], 1, true);
       } else {
         Font::drawString(itemX, itemY, menuItems[i], 1, true);

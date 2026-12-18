@@ -69,7 +69,7 @@ public:
       // Draw selection box if selected
       if (i == selectedLanguage) {
         int textWidth = Font::getStringWidth(languageCodes[i], 1);
-        Graphics::drawRect(itemX - 15, optionY - 33, textWidth + 30, 45, true);
+        Graphics::drawRoundRect(itemX - 15, optionY - 33, textWidth + 30, 45, 10, true);
       }
 
       // Draw language code

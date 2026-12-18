@@ -51,8 +51,6 @@ public:
     // Clear buffer
     Graphics::clearBuffer();
 
-    // Draw outer border
-    Graphics::drawRect(20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40, true);
 
     // Center the header
     int headerWidth = Font::getStringWidth("CHARACTER", 2);
@@ -70,7 +68,7 @@ public:
       // Draw selection box if selected
       if (i == selectedCharacter) {
         int textWidth = Font::getStringWidth(characterNames[i], 1);
-        Graphics::drawRect(itemX - 15, optionY - 33, textWidth + 30, 45, true);
+        Graphics::drawRoundRect(itemX - 15, optionY - 33, textWidth + 30, 45, 10, true);
       }
 
       // Draw character name

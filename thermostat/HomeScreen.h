@@ -46,8 +46,8 @@ public:
     // Clear area behind target temp to erase old digits
     Graphics::fillRect(targetX - 160, 100, 450, 100, false);  // Black outline rectangle
 
-    // Draw unfilled rectangle outline around target temp
-    Graphics::drawRect(targetX - 160, 100, 450, 100, true);  // Black outline rectangle
+    // Draw unfilled rounded rectangle outline around target temp
+    Graphics::drawRoundRect(targetX - 160, 100, 450, 100, 10, true);  // Black outline with rounded corners
 
     Font::drawInt(targetX + 15, 170, thermostatState.targetTemp, 2, true);
     Font::drawString(targetX + 110, 170, "C", 1, true);

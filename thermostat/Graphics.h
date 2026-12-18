@@ -226,6 +226,54 @@ public:
   }
 
   //===========================================================================
+  // Draw rounded rectangle (outline only)
+  //===========================================================================
+  static void drawRoundRect(int x, int y, int width, int height, int radius, bool black = true) {
+    // Clamp radius to prevent overlap
+    if (radius > width / 2) radius = width / 2;
+    if (radius > height / 2) radius = height / 2;
+    if (radius < 0) radius = 0;
+
+    // Draw the four sides (shortened to make room for corners)
+    drawHLine(x + radius, y, width - 2 * radius, black);                    // Top
+    drawHLine(x + radius, y + height - 1, width - 2 * radius, black);       // Bottom
+    drawVLine(x, y + radius, height - 2 * radius, black);                   // Left
+    drawVLine(x + width - 1, y + radius, height - 2 * radius, black);       // Right
+
+    // Draw the four rounded corners using quarter circles
+    // Top-left corner
+    int f = 1 - radius;
+    int ddF_x = 1;
+    int ddF_y = -2 * radius;
+    int px = 0;
+    int py = radius;
+
+    while (px < py) {
+      if (f >= 0) {
+        py--;
+        ddF_y += 2;
+        f += ddF_y;
+      }
+      px++;
+      ddF_x += 2;
+      f += ddF_x;
+
+      // Top-left
+      setPixel(x + radius - px, y + radius - py, black);
+      setPixel(x + radius - py, y + radius - px, black);
+      // Top-right
+      setPixel(x + width - radius + px - 1, y + radius - py, black);
+      setPixel(x + width - radius + py - 1, y + radius - px, black);
+      // Bottom-left
+      setPixel(x + radius - px, y + height - radius + py - 1, black);
+      setPixel(x + radius - py, y + height - radius + px - 1, black);
+      // Bottom-right
+      setPixel(x + width - radius + px - 1, y + height - radius + py - 1, black);
+      setPixel(x + width - radius + py - 1, y + height - radius + px - 1, black);
+    }
+  }
+
+  //===========================================================================
   // Draw filled rectangle
   //===========================================================================
   static void fillRect(int x, int y, int width, int height, bool black = true) {
