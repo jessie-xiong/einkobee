@@ -52,6 +52,8 @@ void setup() {
   pinMode(A17, OUTPUT); //CS
   pinMode(18, OUTPUT);  //SCL
   pinMode(23, OUTPUT);  //SDA
+  digitalWrite(A17, HIGH); //CS idle high before the first command
+  EPD_W21_SPI_begin();
 
   Serial.println("Display pins initialized");
 

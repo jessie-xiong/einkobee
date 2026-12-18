@@ -18,6 +18,7 @@
 #define EPD_W21_READ digitalRead(23)  //SDA
 
 
+void EPD_W21_SPI_begin(void);
 void SPI_Write(unsigned char value);
 void EPD_W21_WriteDATA(unsigned char datas);
 void EPD_W21_WriteCMD(unsigned char command);
