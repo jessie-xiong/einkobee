@@ -88,7 +88,7 @@ void setup() {
 
   // Now switch to PARTIAL REFRESH MODE for fast updates
   Serial.println("Enabling partial refresh mode...");
-  EPD_init_Part();
+  EPD_init_Part();  // ends powered on; DisplayHelper::idle() powers off after the first draw
   Serial.println("Partial refresh enabled!");
 
   // Initialize screen manager and show home screen
@@ -189,6 +189,7 @@ void loop() {
 
   // Update current screen (draws to display if needed)
   screenManager.update();
+  DisplayHelper::idle();  // power the panel off after updates stop
 
   delay(50);  // Longer delay for E-ink refresh
 }
