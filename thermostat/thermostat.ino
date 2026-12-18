@@ -14,7 +14,7 @@
 #include "HomeScreen.h"
 
 // LED Pins
-const int LED_RED = 1;    // Red LED - Heating
+const int LED_RED = 22;   // Red LED - Heating (was GPIO 1 = UART TX, which silenced Serial output)
 const int LED_GREEN = 21;  // Green LED - Heating AND Cooling (active indicator)
 const int LED_BLUE = 19;   // Blue LED - Cooling
 
@@ -69,7 +69,7 @@ void setup() {
   digitalWrite(LED_RED, LOW);
   digitalWrite(LED_GREEN, LOW);
   digitalWrite(LED_BLUE, LOW);
-  Serial.println("LEDs initialized: Red(18), Green(23), Blue(19)");
+  Serial.println("LEDs initialized: Red(22), Green(21), Blue(19)");
 
   // Initialize graphics system
   Serial.println("Initializing graphics...");
