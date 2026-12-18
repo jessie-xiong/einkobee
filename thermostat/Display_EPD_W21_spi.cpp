@@ -1,8 +1,8 @@
 #include "Display_EPD_W21_spi.h"
 #include <SPI.h>
 
-// shortcut: 10 MHz is a conservative guess; check the max SCL write clock in the GDEH0576T81 datasheet before raising it.
-static const SPISettings epdSpiSettings(10000000, MSBFIRST, SPI_MODE0);
+// 20 MHz: checked by eye on the GDEH0576T81. The SSD2677 datasheet lists SPI timing as TBD, so this is not a spec limit.
+static const SPISettings epdSpiSettings(20000000, MSBFIRST, SPI_MODE0);
 
 // Hardware SPI on the board's EPD pins (SCK 18, MOSI 23). The panel is the only device we talk to,
 // so the transaction stays open and per-byte writes skip the bus lock.
