@@ -228,7 +228,7 @@ void EPD_init_Part(void)
 	EPD_W21_WriteDATA(0xC1);
 
 	EPD_W21_WriteCMD(0x30);// frame go with waveform
-	EPD_W21_WriteDATA(0x02);  // FASTEST: 0x02 - minimal frames for speed
+	EPD_W21_WriteDATA(0x08);  // vendor default
 
 	EPD_W21_WriteCMD(0x50);//CDI
 	EPD_W21_WriteDATA(0x17);  // FASTEST: 0x17 - most aggressive timing
